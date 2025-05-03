@@ -13,18 +13,18 @@ function process1048Orders() {
     }
 
     const firstRowToConsider = 2; // Skip header row
-    const descriptionCol = 1;     // Column A (1-based index)
-    const cardCol = 7;          // Column G (1-based index)
-    const statusCol = 8;          // Column H (1-based index)
-    const statusUpdatedDateCol = 11; // Column K (1-based index)
-
-    const loopTimeout = 1000; // Пауза в мілісекундах
-
     const lastRow = sheet.getLastRow();
+
     if (lastRow < firstRowToConsider) {
       Logger.log("No data rows to process.");
       return;
     }
+
+    const descriptionCol = 1;     // Column A (1-based index)
+    const cardCol = 7;          // Column G (1-based index)
+    const statusCol = 8;          // Column H (1-based index)
+    const statusUpdatedDateCol = 11; // Column K (1-based index)
+    const loopTimeout = 1000; // Пауза в мілісекундах
 
     const rangeToRead = sheet.getRange(firstRowToConsider, descriptionCol, lastRow - firstRowToConsider + 1, statusUpdatedDateCol - descriptionCol + 1);
     const values = rangeToRead.getValues(); // Get all values as a 2D array
@@ -33,8 +33,6 @@ function process1048Orders() {
     const cardColIndex = cardCol - 1;
     const statusColIndex = statusCol - 1;
     const statusUpdatedDateColIndex = statusUpdatedDateCol - 1;
-
-    const ttnRegex = /\b(20\d{12})\b/;
 
     let updatesMade = false;
     const today = new Date(); // Отримуємо об'єкт дати один раз
@@ -46,98 +44,77 @@ function process1048Orders() {
       const description = row[descriptionColIndex];
       const cardValue = row[cardColIndex];
       const rowNumber = i + firstRowToConsider;
-
       const cardString = String(cardValue);
 
-      // Фільтруємо рядки: статус 'shipped' І Card НЕ містить '7423'
-      if (currentStatus && typeof currentStatus === 'string' && currentStatus.toLowerCase() === 'shipped' &&
-          !cardString.includes('7423')) {
+      if (!currentStatus || typeof currentStatus !== 'string' || currentStatus.toLowerCase() !== 'shipped') continue;
 
-          // Logger.log(`Row ${rowNumber}: Status is 'shipped' and Card ('${cardString}') does not contain '7423'. Processing...`);
+      if (cardString.includes('7423')) continue;
 
-          if (description && typeof description === 'string') {
-              const match = description.match(ttnRegex);
-
-              if (match && match[1]) {
-                const ttn = match[1];
-
-                try {
-                  const {statusCode: ttnStatusCode, status: ttnStatus} = getTTNStatus(ttn); // <-- Виклик вашої функції API
-
-                  // ДОДАЄМО ТАЙМАУТ ПІСЛЯ ВИКЛИКУ API
-                  if (loopTimeout > 0) {
-                     Utilities.sleep(loopTimeout);
-                  }
-
-                  // Перевірка статусу API (як рядок)
-                  if (typeof ttnStatusCode === 'string' && (ttnStatusCode === '9' || ttnStatusCode === '10' || ttnStatusCode === '11')) {
-                    // Logger.log(`Row ${rowNumber}: TTN ${ttn} has string status '${ttnStatus}'. Changing status to 'done' and adding date.`);
-                    Logger.log(`TTN: ${ttn} Row: ${rowNumber}`);
-                    Logger.log(ttnStatus);
-
-                      // Оновлюємо статус
-                    row[statusColIndex] = 'done';
-
-                      // === ЗМІНЕНО: ФОРМАТУЄМО ДАТУ В РЯДОК з форматом дд/мм/рррр ===
-                    const todayFormattedString = Utilities.formatDate(today, spreadsheetTimeZone, "dd/MM/yyyy"); // Встановлено формат дд/мм/рррр
-                    row[statusUpdatedDateColIndex] = todayFormattedString; // Записуємо рядок
-                      // ============================================================
-
-                    updatesMade = true; // Відзначаємо, що були зміни
-
-                  } else {
-                      // Логуємо, якщо статус не завершений або API повернув щось інше
-                     if (ttnStatusCode !== null && ttnStatusCode !== undefined) {
-                        // Logger.log(`Row ${rowNumber}: TTN ${ttn} has string status '${ttnStatus}'. No change needed.`);
-                        Logger.log(`TTN: ${ttn} Row: ${rowNumber}`);
-                        Logger.log(ttnStatus);    
-                     } else {
-                        // Logger.log(`Row ${rowNumber}: getTTNStatus for TTN ${ttn} returned null/undefined. No change needed.`);
-                        Logger.log(`TTN: ${ttn} Row: ${rowNumber}`);
-                        Logger.log(`StatusCode null/undefined: ${ttnStatusCode}`);
-                     }
-                  }
-
-                } catch (e) {
-                  Logger.log(`Row ${rowNumber}: Error calling getTTNStatus for TTN ${ttn}: ${e}`);
-                  // Пауза після помилки API
-                   if (loopTimeout > 0) {
-                    //  Logger.log(`Pausing after error for ${loopTimeout} ms...`);
-                     Utilities.sleep(loopTimeout);
-                   }
-                }
-
-              } else {
-                 Logger.log(`Row ${rowNumber}: Status and Card ok, but no TTN (20...) found in description: "${description}"`);
-              }
-          } else {
-             Logger.log(`Row ${rowNumber}: Status and Card ok, but description is empty or not a string.`);
-          }
-      } else {
-          // Логуємо, якщо рядок пропущено через фільтр
-          // if (String(currentStatus).toLowerCase() === 'shipped' && cardString.includes('7423')) {
-          //      Logger.log(`Row ${rowNumber}: Skipping because Status is 'shipped' but Card contains '7423' (Card: '${cardString}').`);
-          // }
-          // Рядки зі статусом, відмінним від 'shipped', пропускаємо мовчки
+      if (!description || typeof description !== 'string') {
+        Logger.log(`Row ${rowNumber}: Status and Card ok, but description is empty or not a string.`);
+        continue;
       }
-    }
 
-    // --- Запис оновлених даних у таблицю ---
-    if (updatesMade) {
-        // Logger.log(`Found orders in '${sheetName}' that need status and date update to 'done'.`);
-        try {
-            // Записуємо змінений масив назад у вихідний діапазон
-            rangeToRead.setValues(values);
-            Logger.log(`Successfully updated statuses and dates in '${sheetName}'.`);
+      const ttn = common.findNpTtnNumber(description)
 
-            // Блок форматування дати видалено, оскільки записуємо вже форматований рядок
+      if (!ttn) {
+        Logger.log(`Row ${rowNumber}: Status and Card ok, but no TTN (20...) found in description: "${description}"`);
+        continue;
+      }
 
-        } catch (e) {
-            Logger.log(`Error writing values back to '${sheetName}': ${e}`);
+      try {
+        const { statusCode: ttnStatusCode, status: ttnStatus } = getTTNStatus(ttn); // <-- Виклик вашої функції API
+        const ttnLogMessage = (ttn, ttnStatus, ttnStatusCode, rowNumber) => `TTN: ${ttn} ${ttnStatus} TTN Status Code: ${ttnStatusCode} Row: ${rowNumber}`;
+
+        if (loopTimeout > 0) Utilities.sleep(loopTimeout);
+
+        if (ttnStatusCode === null || ttnStatusCode === undefined) {
+          Logger.log(`TTN: ${ttn} Row: ${rowNumber} StatusCode null/undefined: ${ttnStatusCode}`);
+          continue;
         }
-    } else {
-        Logger.log("No 'shipped' orders without '7423' in Card found that needed status and date update.");
+
+        if (typeof ttnStatusCode !== 'string') {
+          Logger.log(`TTN: ${ttn} Row: ${rowNumber} The type of 'ttnStatusCode' is: ${typeof ttnStatusCode} but 'string' is expected`);
+          continue;
+        }
+
+        if (ttnStatusCode !== '9' && ttnStatusCode !== '10' && ttnStatusCode !== '11') {
+          Logger.log(ttnLogMessage(ttn, ttnStatus, ttnStatusCode, rowNumber));
+          continue;
+        }
+
+        // Оновлюємо статус
+        row[statusColIndex] = 'done';
+
+        // === ЗМІНЕНО: ФОРМАТУЄМО ДАТУ В РЯДОК з форматом дд/мм/рррр ===
+        const todayFormattedString = Utilities.formatDate(today, spreadsheetTimeZone, "dd/MM/yyyy"); // Встановлено формат дд/мм/рррр
+        row[statusUpdatedDateColIndex] = todayFormattedString; // Записуємо рядок
+        // ============================================================
+
+        updatesMade = true; // Відзначаємо, що були зміни
+
+        Logger.log(ttnLogMessage(ttn, ttnStatus, ttnStatusCode, rowNumber));
+
+      } catch (e) {
+        Logger.log(`Row ${rowNumber}: Error calling getTTNStatus for TTN ${ttn}: ${e}`);
+        if (loopTimeout > 0) Utilities.sleep(loopTimeout);
+      }
+
     }
+
+    if (!updatesMade) {
+      Logger.log("No 'shipped' orders found that needed status and date update.");
+      return;
+    }
+
+    try {
+      // Записуємо змінений масив назад у вихідний діапазон
+      rangeToRead.setValues(values);
+      Logger.log(`Successfully updated statuses and dates in '${sheetName}'.`);
+    } catch (e) {
+      Logger.log(`Error writing values back to '${sheetName}': ${e}`);
+    }
+
   } catch (error) {
     subject = "❌ Помилка у скрипті process1048Orders";
     Logger.log("❌ Загальна помилка: " + error);
