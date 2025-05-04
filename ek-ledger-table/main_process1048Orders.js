@@ -1,7 +1,6 @@
 function process1048Orders() {
   const email = "ros.g6w@gmail.com";
   let subject = "✅ Скрипт process1048Orders виконано успішно";
-  let logMessage = "";
 
   try {
     const sheetName = 'orders'; // Переконайтеся, що назва таблиці правильна ('orders' або 'Sheet14')
@@ -9,6 +8,7 @@ function process1048Orders() {
 
     if (!sheet) {
       Logger.log(`Error: Sheet with name "${sheetName}" not found.`);
+      getLogsAndSendEmail(email, subject)
       return;
     }
 
@@ -17,6 +17,7 @@ function process1048Orders() {
 
     if (lastRow < firstRowToConsider) {
       Logger.log("No data rows to process.");
+      getLogsAndSendEmail(email, subject)
       return;
     }
 
@@ -55,7 +56,7 @@ function process1048Orders() {
         continue;
       }
 
-      const ttn = common.findNpTtnNumber(description)
+      const ttn = findNpTtnNumber(description)
 
       if (!ttn) {
         Logger.log(`Row ${rowNumber}: Status and Card ok, but no TTN (20...) found in description: "${description}"`);
@@ -104,6 +105,7 @@ function process1048Orders() {
 
     if (!updatesMade) {
       Logger.log("No 'shipped' orders found that needed status and date update.");
+      getLogsAndSendEmail(email, subject)
       return;
     }
 
@@ -120,8 +122,5 @@ function process1048Orders() {
     Logger.log("❌ Загальна помилка: " + error);
   }
 
-  // Отримуємо всі логи та надсилаємо результат на пошту
-  logMessage = Logger.getLog();
-  logMessage = common.cleanLogPrefix(logMessage); // Очищення та форматування логів
-  common.sendEmail(email, subject, logMessage);
+  getLogsAndSendEmail(email, subject)
 }
