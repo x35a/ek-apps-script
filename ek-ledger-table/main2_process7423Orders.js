@@ -1,27 +1,43 @@
-function process7423Orders() {
+function process7423Orders2() {
   const email = "ros.g6w@gmail.com";
   let subject = "✅ Скрипт process7423Orders виконано успішно";
 
   try {
-    const ordersSheetName = 'orders';
-    const balanceSheetName = 'balance';
+    const ordersSheetName = 'orderstest';
+    const balanceSheetName = 'balancetest';
 
     const ordersSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ordersSheetName);
     const balanceSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(balanceSheetName);
 
     if (!ordersSheet) {
-      Logger.log(`Error: Sheet with name "${ordersSheetName}" not found.`);
+      sheetNotFound(ordersSheetName)
       getLogsAndSendEmail(email, subject)
       return;
     }
     if (!balanceSheet) {
-      Logger.log(`Error: Sheet with name "${balanceSheetName}" not found.`);
+      sheetNotFound(balanceSheetName)
+      getLogsAndSendEmail(email, subject)
+      return;
+    }
+
+    const ordersSheetFirstRowToConsider = 2; // Skip header row
+    const ordersSheetLastRow = ordersSheet.getLastRow()
+
+    if (isEmptySheet(ordersSheetName, ordersSheetFirstRowToConsider, ordersSheetLastRow)) {
+      getLogsAndSendEmail(email, subject)
+      return;
+    }
+
+    const balanceSheetFirstRowToConsider = 2; // Skip header row
+    const balanceSheetLastRow = balanceSheet.getLastRow()
+
+    if (isEmptySheet(balanceSheetName, balanceSheetFirstRowToConsider, balanceSheetLastRow)) {
       getLogsAndSendEmail(email, subject)
       return;
     }
 
     // --- Orders Sheet Column Indices (0-based for array) ---
-    const ordersSheetFirstDataRow = 2; // Skip header row
+    
     const ordersSheetDescriptionColIndex = 0; // Column A
     const ordersSheetPriceColIndex = 1;       // Column B
     const ordersSheetCardColIndex = 6;         // Column G
@@ -29,9 +45,9 @@ function process7423Orders() {
     const ordersSheetStatusUpdatedDateColIndex = 10; // Column K (1-based 11 -> 0-based 10)
     // Reading up to Column K (11 columns starting from A) includes all needed cols.
     const ordersSheetRangeToRead = ordersSheet.getRange(
-      ordersSheetFirstDataRow,
+      ordersSheetFirstRowToConsider,
       ordersSheetDescriptionColIndex + 1, // 1-based start column (A)
-      ordersSheet.getLastRow() - ordersSheetFirstDataRow + 1,
+      ordersSheet.getLastRow() - ordersSheetFirstRowToConsider + 1,
       11 // Read 11 columns (A through K)
     );
     const ordersSheetValues = ordersSheetRangeToRead.getValues();
@@ -63,7 +79,7 @@ function process7423Orders() {
       const description = row[ordersSheetDescriptionColIndex];
       const cardValue = row[ordersSheetCardColIndex];
       const priceValue = row[ordersSheetPriceColIndex];
-      const rowNumber = i + ordersSheetFirstDataRow; // Actual row number in Orders Sheet
+      const rowNumber = i + ordersSheetFirstRowToConsider; // Actual row number in Orders Sheet
       const cardString = String(cardValue);
 
       if (!currentStatus || typeof currentStatus !== 'string' || currentStatus.toLowerCase() !== 'shipped') continue;

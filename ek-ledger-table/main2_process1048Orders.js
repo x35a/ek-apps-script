@@ -1,13 +1,13 @@
-function process1048Orders() {
+function process1048Orders2() {
   const email = "ros.g6w@gmail.com";
   let subject = "✅ Скрипт process1048Orders виконано успішно";
 
   try {
-    const sheetName = 'orders'; // Переконайтеся, що назва таблиці правильна ('orders' або 'Sheet14')
+    const sheetName = 'orderstest'; // Переконайтеся, що назва таблиці правильна ('orders' або 'Sheet14')
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
 
     if (!sheet) {
-      Logger.log(`Error: Sheet with name "${sheetName}" not found.`);
+      sheetNotFound(sheetName)
       getLogsAndSendEmail(email, subject)
       return;
     }
@@ -15,8 +15,7 @@ function process1048Orders() {
     const firstRowToConsider = 2; // Skip header row
     const lastRow = sheet.getLastRow();
 
-    if (lastRow < firstRowToConsider) {
-      Logger.log("No data rows to process.");
+    if (isEmptySheet(sheetName, firstRowToConsider, lastRow)) {
       getLogsAndSendEmail(email, subject)
       return;
     }
@@ -43,7 +42,7 @@ function process1048Orders() {
       const row = values[i];
       const currentStatus = row[statusColIndex];
       const description = row[descriptionColIndex];
-      const cardValue = row[cardColIndex];
+      const cardValue = row[cardColIndex]; // type: string // "wfp, 1048, 4805, cash"
       const rowNumber = i + firstRowToConsider;
       const cardString = String(cardValue);
 
