@@ -3,8 +3,8 @@ function process7423Orders() {
   let subject = "✅ Скрипт process7423Orders виконано успішно";
 
   try {
-    const ordersSheetName = 'orderscopy';
-    const balanceSheetName = 'balancecopy';
+    const ordersSheetName = 'orders';
+    const balanceSheetName = 'balance';
 
     const ordersSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ordersSheetName);
     const balanceSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(balanceSheetName);
