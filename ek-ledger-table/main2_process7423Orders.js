@@ -1,4 +1,5 @@
 function process7423Orders2() {
+  const scriptName = 'process7423Orders';
   const email = "ros.g6w@gmail.com";
   let subject = "✅ Скрипт process7423Orders виконано успішно";
 
@@ -10,19 +11,16 @@ function process7423Orders2() {
     const balanceSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(balanceSheetName);
 
     if (!ordersSheet) {
-      sheetNotFound(ordersSheetName)
-      getLogsAndSendEmail(email, subject)
+      onSheetNotFound(ordersSheetName, email, subject);
       return;
     }
     if (!balanceSheet) {
-      sheetNotFound(balanceSheetName)
-      getLogsAndSendEmail(email, subject)
+      onSheetNotFound(balanceSheetName, email, subject);
       return;
     }
 
     const ordersSheetFirstRowToConsider = 2; // Skip header row
     const ordersSheetLastRow = ordersSheet.getLastRow()
-
     if (isEmptySheet(ordersSheetName, ordersSheetFirstRowToConsider, ordersSheetLastRow)) {
       getLogsAndSendEmail(email, subject)
       return;
@@ -30,7 +28,6 @@ function process7423Orders2() {
 
     const balanceSheetFirstRowToConsider = 2; // Skip header row
     const balanceSheetLastRow = balanceSheet.getLastRow()
-
     if (isEmptySheet(balanceSheetName, balanceSheetFirstRowToConsider, balanceSheetLastRow)) {
       getLogsAndSendEmail(email, subject)
       return;
@@ -66,11 +63,8 @@ function process7423Orders2() {
     const spreadsheetTimeZone = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
     // ===================================================================
 
-
     const rowsForBalanceSheet = [];
     let updatesMadeInOrdersSheet = false;
-
-    // Logger.log(`Processing ordersSheet rows from ${ordersSheetFirstDataRow} to ${ordersSheet.getLastRow()}`);
 
     // Iterate over the rows read from Orders Sheet
     for (let i = 0; i < ordersSheetValues.length; i++) {
@@ -80,44 +74,26 @@ function process7423Orders2() {
       const cardValue = row[ordersSheetCardColIndex];
       const priceValue = row[ordersSheetPriceColIndex];
       const rowNumber = i + ordersSheetFirstRowToConsider; // Actual row number in Orders Sheet
-      const cardString = String(cardValue);
+      // const cardString = String(cardValue);
 
-      if (!currentStatus || typeof currentStatus !== 'string' || currentStatus.toLowerCase() !== 'shipped') continue;
+      if (!orderStatusIs(currentStatus, 'shipped')) continue;
 
-      if (!cardString.includes('7423')) continue;
+      if (typeof cardValue !== 'string' || !cardValue.includes('7423')) continue;
 
-      if (!description || typeof description !== 'string') {
-        Logger.log(`Row ${rowNumber}: Status and Card ok, but description is empty or not a string.`);
-        continue;
-      }
+      if (!descriptionIsOk(rowNumber, description)) continue;
 
       const ttnNumber = findNpTtnNumber(description);
 
-      if (!ttnNumber) {
-        Logger.log(`Row ${rowNumber}: Status and Card ok, but no TTN (20...) found in description: "${description}"`);
-        continue;
-      }
+      if (!ttnNumberFound(ttnNumber, rowNumber, description)) continue;
 
       try {
-        const { statusCode: ttnStatusCode, status: ttnStatus } = getTTNStatus(ttnNumber); // <-- Calls your function
-        const ttnLogMessage = (ttnNumber, ttnStatus, ttnStatusCode, rowNumber) => `TTN: ${ttnNumber} ${ttnStatus} TTN Status Code: ${ttnStatusCode} Row: ${rowNumber}`;
+        const { statusCode: ttnStatusCode, status: ttnStatus } = getTTNStatus(ttnNumber);
 
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
 
-        if (ttnStatusCode === null || ttnStatusCode === undefined) {
-          Logger.log(`TTN: ${ttnNumber} Row: ${rowNumber} StatusCode null/undefined: ${ttnStatusCode}`);
-          continue;
-        }
+        if (!statusCodeIsOk(ttnStatusCode, ttnNumber, rowNumber)) continue;
 
-        if (typeof ttnStatusCode !== 'string') {
-          Logger.log(`TTN: ${ttnNumber} Row: ${rowNumber} The type of 'ttnStatusCode' is: ${typeof ttnStatusCode} but 'string' is expected`);
-          continue;
-        }
-
-        if (ttnStatusCode !== '9' && ttnStatusCode !== '10' && ttnStatusCode !== '11') {
-          Logger.log(ttnLogMessage(ttnNumber, ttnStatus, ttnStatusCode, rowNumber));
-          continue;
-        }
+        if (!orderIsReceived(ttnStatusCode, ttnStatus, ttnNumber, rowNumber)) continue;
 
         // Collect data for Balance Sheet
         rowsForBalanceSheet.push([
@@ -136,32 +112,28 @@ function process7423Orders2() {
 
         updatesMadeInOrdersSheet = true; // Mark Orders Sheet for update
 
-        Logger.log(ttnLogMessage(ttnNumber, ttnStatus, ttnStatusCode, rowNumber));
-
-      } catch (e) {
-        Logger.log(`Row ${rowNumber}: Error calling getTTNStatus for TTN ${ttnNumber}: ${e}`);
+      } catch (error) {
+        onGetTTNStatusError(error, rowNumber, ttnNumber);
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
       }
 
     }
 
     if (!updatesMadeInOrdersSheet) {
-      Logger.log(`No orders in '${ordersSheetName}' needed status update to 'done'.`);
-      getLogsAndSendEmail(email, subject)
+      noOrdersToUpdateFound(ordersSheetName, email, subject)
       return;
     }
 
     // --- Write status updates back to Orders Sheet ---
     try {
       ordersSheetRangeToRead.setValues(ordersSheetValues);
-      Logger.log(`Successfully updated statuses and dates in '${ordersSheetName}'.`);
-    } catch (e) {
-      Logger.log(`Error writing status values back to '${ordersSheetName}': ${e}`);
+      onSheetUpdateSuccess(ordersSheetName);
+    } catch (error) {
+      onSheetUpdateError(error, ordersSheetName);
     }
 
     if (!rowsForBalanceSheet.length) {
-      Logger.log(`No data to be added to '${balanceSheetName}'.`);
-      getLogsAndSendEmail(email, subject)
+      noOrdersToUpdateFound(balanceSheetName, email, subject)
       return;
     }
 
@@ -177,13 +149,13 @@ function process7423Orders2() {
       balanceRangeToWrite.setValues(rowsForBalanceSheet);
 
       rowsForBalanceSheet.forEach(rowForBalanceSheet => Logger.log(`${rowForBalanceSheet[0]} ${rowForBalanceSheet[2]} added to '${balanceSheetName}'`));
-    } catch (e) {
+    } catch (error) {
       Logger.log(`Error writing data to '${balanceSheetName}': ${e}`);
+      onSheetUpdateError(error, balanceSheetName);
     }
 
   } catch (error) {
-    subject = "❌ Помилка у скрипті process7423Orders";
-    Logger.log("❌ Загальна помилка: " + error);
+    onScriptError(error, scriptName, subject);
   }
 
   getLogsAndSendEmail(email, subject)

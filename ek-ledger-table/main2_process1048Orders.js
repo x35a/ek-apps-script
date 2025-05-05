@@ -1,21 +1,21 @@
 function process1048Orders2() {
+  const scriptName = "process1048Orders";
   const email = "ros.g6w@gmail.com";
   let subject = "✅ Скрипт process1048Orders виконано успішно";
 
   try {
-    const sheetName = 'orderstest'; // Переконайтеся, що назва таблиці правильна ('orders' або 'Sheet14')
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
+    const ordersSheetName = 'orderstest';
+    const ordersSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ordersSheetName);
 
-    if (!sheet) {
-      sheetNotFound(sheetName)
-      getLogsAndSendEmail(email, subject)
+    if (!ordersSheet) {
+      onSheetNotFound(ordersSheetName, email, subject);
       return;
     }
 
-    const firstRowToConsider = 2; // Skip header row
-    const lastRow = sheet.getLastRow();
+    const ordersSheetFirstRowToConsider = 2; // Skip header row
+    const ordersSheetLastRow = ordersSheet.getLastRow();
 
-    if (isEmptySheet(sheetName, firstRowToConsider, lastRow)) {
+    if (isEmptySheet(ordersSheetName, ordersSheetFirstRowToConsider, ordersSheetLastRow)) {
       getLogsAndSendEmail(email, subject)
       return;
     }
@@ -26,7 +26,7 @@ function process1048Orders2() {
     const statusUpdatedDateCol = 11; // Column K (1-based index)
     const loopTimeout = 1000; // Пауза в мілісекундах
 
-    const rangeToRead = sheet.getRange(firstRowToConsider, descriptionCol, lastRow - firstRowToConsider + 1, statusUpdatedDateCol - descriptionCol + 1);
+    const rangeToRead = ordersSheet.getRange(ordersSheetFirstRowToConsider, descriptionCol, ordersSheetLastRow - ordersSheetFirstRowToConsider + 1, statusUpdatedDateCol - descriptionCol + 1);
     const values = rangeToRead.getValues(); // Get all values as a 2D array
 
     const descriptionColIndex = descriptionCol - 1;
@@ -43,45 +43,27 @@ function process1048Orders2() {
       const currentStatus = row[statusColIndex];
       const description = row[descriptionColIndex];
       const cardValue = row[cardColIndex]; // type: string // "wfp, 1048, 4805, cash"
-      const rowNumber = i + firstRowToConsider;
-      const cardString = String(cardValue);
+      const rowNumber = i + ordersSheetFirstRowToConsider;
+      // const cardString = String(cardValue);
 
-      if (!currentStatus || typeof currentStatus !== 'string' || currentStatus.toLowerCase() !== 'shipped') continue;
+      if (!orderStatusIs(currentStatus, 'shipped')) continue;
 
-      if (cardString.includes('7423')) continue;
+      if (typeof cardValue !== 'string' || cardValue.includes('7423')) continue;
 
-      if (!description || typeof description !== 'string') {
-        Logger.log(`Row ${rowNumber}: Status and Card ok, but description is empty or not a string.`);
-        continue;
-      }
+      if (!descriptionIsOk(rowNumber, description)) continue;
 
-      const ttn = findNpTtnNumber(description)
+      const ttnNumber = findNpTtnNumber(description)
 
-      if (!ttn) {
-        Logger.log(`Row ${rowNumber}: Status and Card ok, but no TTN (20...) found in description: "${description}"`);
-        continue;
-      }
+      if (!ttnNumberFound(ttnNumber, rowNumber, description)) continue;
 
       try {
-        const { statusCode: ttnStatusCode, status: ttnStatus } = getTTNStatus(ttn); // <-- Виклик вашої функції API
-        const ttnLogMessage = (ttn, ttnStatus, ttnStatusCode, rowNumber) => `TTN: ${ttn} ${ttnStatus} TTN Status Code: ${ttnStatusCode} Row: ${rowNumber}`;
+        const { statusCode: ttnStatusCode, status: ttnStatus } = getTTNStatus(ttnNumber);
 
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
 
-        if (ttnStatusCode === null || ttnStatusCode === undefined) {
-          Logger.log(`TTN: ${ttn} Row: ${rowNumber} StatusCode null/undefined: ${ttnStatusCode}`);
-          continue;
-        }
+        if (!statusCodeIsOk(ttnStatusCode, ttnNumber, rowNumber)) continue;
 
-        if (typeof ttnStatusCode !== 'string') {
-          Logger.log(`TTN: ${ttn} Row: ${rowNumber} The type of 'ttnStatusCode' is: ${typeof ttnStatusCode} but 'string' is expected`);
-          continue;
-        }
-
-        if (ttnStatusCode !== '9' && ttnStatusCode !== '10' && ttnStatusCode !== '11') {
-          Logger.log(ttnLogMessage(ttn, ttnStatus, ttnStatusCode, rowNumber));
-          continue;
-        }
+        if (!orderIsReceived(ttnStatusCode, ttnStatus, ttnNumber, rowNumber)) continue;
 
         // Оновлюємо статус
         row[statusColIndex] = 'done';
@@ -93,32 +75,28 @@ function process1048Orders2() {
 
         updatesMade = true; // Відзначаємо, що були зміни
 
-        Logger.log(ttnLogMessage(ttn, ttnStatus, ttnStatusCode, rowNumber));
-
-      } catch (e) {
-        Logger.log(`Row ${rowNumber}: Error calling getTTNStatus for TTN ${ttn}: ${e}`);
+      } catch (error) {
+        onGetTTNStatusError(error, rowNumber, ttnNumber);
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
       }
 
     }
 
     if (!updatesMade) {
-      Logger.log("No 'shipped' orders found that needed status and date update.");
-      getLogsAndSendEmail(email, subject)
+      noOrdersToUpdateFound(ordersSheetName, email, subject);
       return;
     }
 
     try {
       // Записуємо змінений масив назад у вихідний діапазон
       rangeToRead.setValues(values);
-      Logger.log(`Successfully updated statuses and dates in '${sheetName}'.`);
-    } catch (e) {
-      Logger.log(`Error writing values back to '${sheetName}': ${e}`);
+      onSheetUpdateSuccess(ordersSheetName);
+    } catch (error) {
+      onSheetUpdateError(error, ordersSheetName);
     }
 
   } catch (error) {
-    subject = "❌ Помилка у скрипті process1048Orders";
-    Logger.log("❌ Загальна помилка: " + error);
+    onScriptError(error, scriptName, subject);
   }
 
   getLogsAndSendEmail(email, subject)
