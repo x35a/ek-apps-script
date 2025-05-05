@@ -57,7 +57,7 @@ function process1048Orders2() {
       if (!ttnNumberFound(ttnNumber, rowNumber, description)) continue;
 
       try {
-        const { statusCode: ttnStatusCode, status: ttnStatus } = getTTNStatus(ttnNumber);
+        const { statusCode: ttnStatusCode, status: ttnStatus, AfterpaymentOnGoodsCost, LastAmountTransferGM } = getTTNStatus(ttnNumber);
 
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
 

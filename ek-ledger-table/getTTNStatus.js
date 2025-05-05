@@ -30,34 +30,35 @@ function getTTNStatus(ttn) {
     const resultObject = JSON.parse(resultText);
 
     if (!resultObject.success) {
-      console.error(`Nova Poshta API returned {success: false}`);
-      console.error(`API Error: ${resultObject.errors ? resultObject.errors.join(', ') : 'Unknown error'}`);
+      Logger.log(`Nova Poshta API returned {success: false}`);
+      Logger.log(`API Error: ${resultObject.errors ? resultObject.errors.join(', ') : 'Unknown error'}`);
       return null;
     }
 
     if (!resultObject.data || resultObject.data.length === 0) {
-      console.error("Nova Poshta API returned no data");
+      Logger.log("Nova Poshta API returned no data");
       return null;
     }
 
     if (resultObject.warnings.length || resultObject.warningCodes.length) {
-      console.warn(`warnings: ${resultObject.warnings.join(', ')}`);
-      console.warn(`warningCodes: ${resultObject.warningCodes.join(', ')}`);
+      Logger.log(`warnings: ${resultObject.warnings.join(', ')}`);
+      Logger.log(`warningCodes: ${resultObject.warningCodes.join(', ')}`);
     }
     
     if (resultObject.info.length || resultObject.infoCodes.length) {
-      console.info(`info: ${resultObject.info.join(', ')}`);
-      console.info(`infoCodes: ${resultObject.infoCodes.join(', ')}`);
+      Logger.log(`info: ${resultObject.info.join(', ')}`);
+      Logger.log(`infoCodes: ${resultObject.infoCodes.join(', ')}`);
     }
 
     const statusCode = resultObject.data[0].StatusCode;
     const status = resultObject.data[0].Status;
-    // console.info('statusCode', statusCode);
-    // console.info('status', status);
-    return { statusCode, status };
+    const AfterpaymentOnGoodsCost = resultObject.data[0].AfterpaymentOnGoodsCost // fop afterpayment
+    const LastAmountTransferGM = resultObject.data[0].LastAmountTransferGM // privat person afterpayment
+
+    return { statusCode, status, AfterpaymentOnGoodsCost, LastAmountTransferGM };
 
   } catch (error) {
-    console.error(`Fetch Error: ${error.message}`);
+    Logger.log(`Fetch Error: ${error.message}`);
     return null;
   }
 }

@@ -56,8 +56,6 @@ function statusCodeIsOk(ttnStatusCode, ttnNumber, rowNumber) {
 }
 
 function orderIsReceived(ttnStatusCode, ttnStatus, ttnNumber, rowNumber) {
-    logTtnParams(ttnNumber, ttnStatus, ttnStatusCode, rowNumber) // log anyway
-
     if (ttnStatusCode === '9' || ttnStatusCode === '10' || ttnStatusCode === '11') {
         return true;
     }
@@ -89,4 +87,45 @@ function onScriptError (error, scriptName, subject) {
     subject = `❌ Помилка у скрипті ${scriptName}`;
     Logger.log(`❌ Загальна помилка: ${error}`);
     return;
+}
+
+function paymentAmountIsOk(ttnAmount, sheetPriceValue) {
+    // Зберігаємо оригінальні значення для логування
+    const originalAmount = ttnAmount;
+    const originalPriceValue = sheetPriceValue;
+
+    // Прибираємо лише пробіли
+    let str = (ttnAmount || '').toString().replace(/\s/g, '');
+    let priceStr = (sheetPriceValue || '').toString().replace(/\s/g, '');
+
+    // Перевірка на збіг значень (без пробілів)
+    if (str !== priceStr) {
+        Logger.log(`Можлива помилка в сумі оплати: значення не збігаються (ttnAmount: "${originalAmount}", sheetPriceValue: "${originalPriceValue}")`); // TODO лог выводится перед ттн
+        return false;
+    }
+
+    // Для перевірки кількості цифр — витягуємо лише цифри з amount (без пробілів)
+    let digits = str.replace(/\D/g, '');
+
+    if (digits.length === 0) {
+        Logger.log(`Можлива помилка в сумі оплати: сума порожня або не містить цифр (ttnAmount: "${originalAmount}")`);
+        return false;
+    }
+
+    if (digits.length > 4) {
+        return true;
+    }
+
+    if (digits.length < 4) {
+        Logger.log(`Можлива помилка в сумі оплати: ${originalAmount}`);
+        return false;
+    }
+
+    // digits.length === 4
+    if (parseInt(digits[0], 10) < 3) {
+        Logger.log(`Можлива помилка в сумі оплати: ${originalAmount}`);
+        return false;
+    }
+
+    return true;
 }

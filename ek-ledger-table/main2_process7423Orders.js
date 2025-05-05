@@ -45,7 +45,7 @@ function process7423Orders2() {
       ordersSheetFirstRowToConsider,
       ordersSheetDescriptionColIndex + 1, // 1-based start column (A)
       ordersSheet.getLastRow() - ordersSheetFirstRowToConsider + 1,
-      11 // Read 11 columns (A through K)
+      11 // Read 11 columns (A through K) // TODO rm getLastRow
     );
     const ordersSheetValues = ordersSheetRangeToRead.getValues();
 
@@ -87,11 +87,15 @@ function process7423Orders2() {
       if (!ttnNumberFound(ttnNumber, rowNumber, description)) continue;
 
       try {
-        const { statusCode: ttnStatusCode, status: ttnStatus } = getTTNStatus(ttnNumber);
+        const { statusCode: ttnStatusCode, status: ttnStatus, AfterpaymentOnGoodsCost, LastAmountTransferGM } = getTTNStatus(ttnNumber);
 
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
 
+        logTtnParams(ttnNumber, ttnStatus, ttnStatusCode, rowNumber);
+        
         if (!statusCodeIsOk(ttnStatusCode, ttnNumber, rowNumber)) continue;
+
+        if (!paymentAmountIsOk((AfterpaymentOnGoodsCost || LastAmountTransferGM), priceValue)) continue;
 
         if (!orderIsReceived(ttnStatusCode, ttnStatus, ttnNumber, rowNumber)) continue;
 
@@ -158,5 +162,5 @@ function process7423Orders2() {
     onScriptError(error, scriptName, subject);
   }
 
-  getLogsAndSendEmail(email, subject)
+  // getLogsAndSendEmail(email, subject)
 }
