@@ -25,6 +25,7 @@ function process1048Orders2() {
     const statusCol = 8;          // Column H (1-based index)
     const statusUpdatedDateCol = 11; // Column K (1-based index)
     const loopTimeout = 1000; // Пауза в мілісекундах
+    const priceCol = 2;
 
     const rangeToRead = ordersSheet.getRange(ordersSheetFirstRowToConsider, descriptionCol, ordersSheetLastRow - ordersSheetFirstRowToConsider + 1, statusUpdatedDateCol - descriptionCol + 1);
     const values = rangeToRead.getValues(); // Get all values as a 2D array
@@ -33,6 +34,7 @@ function process1048Orders2() {
     const cardColIndex = cardCol - 1;
     const statusColIndex = statusCol - 1;
     const statusUpdatedDateColIndex = statusUpdatedDateCol - 1;
+    const priceColIndex = priceCol - 1;
 
     let updatesMade = false;
     const today = new Date(); // Отримуємо об'єкт дати один раз
@@ -43,6 +45,7 @@ function process1048Orders2() {
       const currentStatus = row[statusColIndex];
       const description = row[descriptionColIndex];
       const cardValue = row[cardColIndex]; // type: string // "wfp, 1048, 4805, cash"
+      const priceValue = row[priceColIndex];
       const rowNumber = i + ordersSheetFirstRowToConsider;
       // const cardString = String(cardValue);
 

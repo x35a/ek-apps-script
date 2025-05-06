@@ -90,6 +90,8 @@ function onScriptError (error, scriptName, subject) {
 }
 
 function paymentAmountIsOk(ttnAmount, sheetPriceValue) {
+    // TODO skip error if ttnAmount is "" but orderstatus if wfp of prepay or prompay
+
     // Зберігаємо оригінальні значення для логування
     const originalAmount = ttnAmount;
     const originalPriceValue = sheetPriceValue;
