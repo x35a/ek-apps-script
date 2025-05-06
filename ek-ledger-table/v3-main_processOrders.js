@@ -6,10 +6,10 @@ function process1048Orders3() {
     processOrders3(config);
 }
 
-// function process7423Orders3() {
-//     const common = getConfig().common;
-//     const pattern = getConfig().cardPattern.card7423;
-//     const config = { ...common, ...pattern };
+function process7423Orders3() {
+    const common = getConfig().common;
+    const pattern = getConfig().cardPattern.card7423;
+    const config = { ...common, ...pattern };
     
-//     processOrders3(config);
-// }
+    processOrders3(config);
+}

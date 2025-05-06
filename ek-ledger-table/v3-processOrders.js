@@ -166,5 +166,5 @@ function processOrders3(config) {
     onScriptError(error, scriptName, subject);
   }
 
-  // getLogsAndSendEmail(config.email, subject)
+  getLogsAndSendEmail(config.email, subject)
 }
