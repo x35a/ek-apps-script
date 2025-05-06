@@ -61,7 +61,11 @@ function process1048Orders2() {
 
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
 
+        logTtnParams(ttnNumber, ttnStatus, ttnStatusCode, rowNumber);
+
         if (!statusCodeIsOk(ttnStatusCode, ttnNumber, rowNumber)) continue;
+
+        if (!paymentAmountIsOk((AfterpaymentOnGoodsCost || LastAmountTransferGM), priceValue)) continue;
 
         if (!orderIsReceived(ttnStatusCode, ttnStatus, ttnNumber, rowNumber)) continue;
 

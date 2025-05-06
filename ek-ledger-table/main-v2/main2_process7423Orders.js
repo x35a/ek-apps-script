@@ -44,7 +44,7 @@ function process7423Orders2() {
     const ordersSheetRangeToRead = ordersSheet.getRange(
       ordersSheetFirstRowToConsider,
       ordersSheetDescriptionColIndex + 1, // 1-based start column (A)
-      ordersSheet.getLastRow() - ordersSheetFirstRowToConsider + 1,
+      ordersSheetLastRow - ordersSheetFirstRowToConsider + 1,
       11 // Read 11 columns (A through K) // TODO rm getLastRow
     );
     const ordersSheetValues = ordersSheetRangeToRead.getValues();
