@@ -1,7 +1,8 @@
-function processOrders(config) {
+function processOrders3(config) {
 
   const email = config.email;
   let subject = config.subject(config.scriptName);
+  const scriptName = config.scriptName;
   const loopTimeout = config.loopTimeout;
 
   try {
