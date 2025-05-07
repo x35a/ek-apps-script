@@ -1,5 +1,7 @@
 
 const func = {
+    // TODO move outer functions here
+
     getSheet(sheetName, config) {
         try {
             const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
@@ -25,45 +27,6 @@ const func = {
         }
     },
 
-    orderStatusIs(orderStatus, expectedOrderStatus) {
-        return orderStatus && typeof orderStatus === 'string' && orderStatus.toLowerCase() === expectedOrderStatus;
-    },
-
-    descriptionIsOk(rowNumber, description, config) {
-        if (!description || typeof description !== 'string') {
-            Logger.log(config.log.descriptionIsNotOk(rowNumber, description));
-            return false;
-        }
-        return true;
-    },
-
-    npTtnNumberFound(ttnNumber, rowNumber, description, config) {
-        if (!ttnNumber) {
-            Logger.log(config.log.npTtnNumberNotFound(rowNumber, description));
-            return false;
-        }
-        return true;
-    },
-
-    statusCodeIsOk(ttnStatusCode, ttnNumber, rowNumber) {
-        if (ttnStatusCode === null || ttnStatusCode === undefined) {
-            Logger.log(config.log.statusCodeIsNotOk(ttnStatusCode, ttnNumber, rowNumber));
-            return false
-        }
-        if (typeof ttnStatusCode !== 'string') {
-            Logger.log(config.log.statusCodeIsNotOk(ttnStatusCode, ttnNumber, rowNumber));
-            return false;
-        }
-        return true;
-    },
-
-    orderIsReceived(ttnStatusCode) {
-        if (ttnStatusCode === '9' || ttnStatusCode === '10' || ttnStatusCode === '11') {
-            return true;
-        }
-        return false;
-    },
-
     paymentAmountIsOk(ttnAmount, sheetPriceValue) {
         // TODO skip error if ttnAmount is "" but orderstatus if wfp of prepay or prompay
 
@@ -77,6 +40,7 @@ const func = {
 
         // Перевірка на збіг значень (без пробілів)
         if (str !== priceStr) {
+            // TODO: add Row in log messsage
             Logger.log(`Можлива помилка в сумі оплати: значення не збігаються (ttnAmount: "${originalAmount}", sheetPriceValue: "${originalPriceValue}")`);
             return false;
         }

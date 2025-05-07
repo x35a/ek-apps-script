@@ -9,8 +9,8 @@ function processOrders3(config) {
     const ordersSheetName = config.ordersSheet.name;
     const balanceSheetName = config.balanceSheet.name;
 
-    const {sheet: ordersSheet, firstRowToConsider: ordersSheetFirstRowToConsider, lastRow: ordersSheetLastRow} = func.getSheet(ordersSheetName, config);
-    const {sheet: balanceSheet, firstRowToConsider: balanceSheetFirstRowToConsider, lastRow: balanceSheetLastRow} = func.getSheet(balanceSheetName, config);
+    const { sheet: ordersSheet, firstRowToConsider: ordersSheetFirstRowToConsider, lastRow: ordersSheetLastRow } = func.getSheet(ordersSheetName, config);
+    const { sheet: balanceSheet, firstRowToConsider: balanceSheetFirstRowToConsider, lastRow: balanceSheetLastRow } = func.getSheet(balanceSheetName, config);
 
     if (!ordersSheet || !balanceSheet) {
       getLogsAndSendEmail(email, subject);
@@ -51,15 +51,21 @@ function processOrders3(config) {
       const rowNumber = i + ordersSheetFirstRowToConsider; // Actual row number in Orders Sheet
       // const cardString = String(cardValue);
 
-      if (!func.orderStatusIs(currentStatus, 'shipped')) continue;
+      if (!currentStatus || typeof currentStatus !== 'string' || currentStatus.toLowerCase() !== 'shipped') continue;
 
       if (!config.cardValidator(cardValue)) continue;
 
-      if (!func.descriptionIsOk(rowNumber, description, config)) continue;
+      if (!description || typeof description !== 'string') {
+        Logger.log(config.log.descriptionIsNotOk(rowNumber, description));
+        continue;
+      }
 
       const ttnNumber = findNpTtnNumber(description);
 
-      if (!func.npTtnNumberFound(ttnNumber, rowNumber, description, config)) continue;
+      if (!ttnNumber) {
+        Logger.log(config.log.npTtnNumberNotFound(rowNumber, description));
+        continue;
+      }
 
       try {
         const { statusCode: ttnStatusCode, status: ttnStatus, AfterpaymentOnGoodsCost, LastAmountTransferGM } = getTTNStatus(ttnNumber);
@@ -68,11 +74,14 @@ function processOrders3(config) {
 
         Logger.log(config.log.ttnParams(ttnNumber, ttnStatus, ttnStatusCode, rowNumber));
 
-        if (!func.statusCodeIsOk(ttnStatusCode, ttnNumber, rowNumber)) continue;
+        if (typeof ttnStatusCode !== 'string' || ttnStatusCode === null || ttnStatusCode === undefined) {
+          Logger.log(config.log.statusCodeIsNotOk(ttnStatusCode, ttnNumber, rowNumber));
+          continue;
+        }
 
         if (!func.paymentAmountIsOk((AfterpaymentOnGoodsCost || LastAmountTransferGM), priceValue)) continue;
 
-        if (!func.orderIsReceived(ttnStatusCode)) continue;
+        if (ttnStatusCode !== '9' && ttnStatusCode !== '10' && ttnStatusCode !== '11') continue;
 
         if (config.needsBalanceSheet) {
           // Collect data for Balance Sheet
