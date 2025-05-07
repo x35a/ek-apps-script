@@ -1,6 +1,6 @@
 function process1048Orders() {
     let config = getConfig();
-    config = { ...config.common, ...config.cardPattern.card1048, log: config.log };
+    config = { ...config.common, ...config.cardPattern.card1048, log: config.log }; // TODO createConfig(config().cardPattern.card1048)
     processOrders(config);
 }
 
