@@ -27,7 +27,7 @@ const func = {
         }
     },
 
-    paymentAmountIsOk(ttnAmount, sheetPriceValue) {
+    paymentAmountIsOk(ttnAmount, sheetPriceValue, rowNumber) {
         // TODO skip error if ttnAmount is "" but orderstatus if wfp of prepay or prompay
 
         // Зберігаємо оригінальні значення для логування
@@ -40,8 +40,7 @@ const func = {
 
         // Перевірка на збіг значень (без пробілів)
         if (str !== priceStr) {
-            // TODO: add Row in log messsage
-            Logger.log(`Можлива помилка в сумі оплати: значення не збігаються (ttnAmount: "${originalAmount}", sheetPriceValue: "${originalPriceValue}")`);
+            Logger.log(`Row: ${rowNumber} Можлива помилка в сумі оплати: значення не збігаються (ttnAmount: "${originalAmount}", sheetPriceValue: "${originalPriceValue}")`);
             return false;
         }
 
@@ -49,7 +48,7 @@ const func = {
         let digits = str.replace(/\D/g, '');
 
         if (digits.length === 0) {
-            Logger.log(`Можлива помилка в сумі оплати: сума порожня або не містить цифр (ttnAmount: "${originalAmount}")`);
+            Logger.log(`Row: ${rowNumber} Можлива помилка в сумі оплати: сума порожня або не містить цифр (ttnAmount: "${originalAmount}")`);
             return false;
         }
 
@@ -58,13 +57,13 @@ const func = {
         }
 
         if (digits.length < 4) {
-            Logger.log(`Можлива помилка в сумі оплати: ${originalAmount}`);
+            Logger.log(`Row: ${rowNumber} Можлива помилка в сумі оплати ttnAmount: ${originalAmount}`);
             return false;
         }
 
         // digits.length === 4
         if (parseInt(digits[0], 10) < 3) {
-            Logger.log(`Можлива помилка в сумі оплати: ${originalAmount}`);
+            Logger.log(`Row: ${rowNumber} Можлива помилка в сумі оплати ttnAmount: ${originalAmount}`);
             return false;
         }
 

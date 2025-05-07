@@ -49,7 +49,7 @@ function getConfig() {
         },
 
         log: {
-            ttnParams: (ttnNumber, ttnStatus, ttnStatusCode, rowNumber) => `TTN: ${ttnNumber} ${ttnStatus} TTN Status Code: ${ttnStatusCode} Row: ${rowNumber}`,
+            ttnParams: (ttnNumber, ttnStatus, ttnStatusCode, rowNumber) => `Row: ${rowNumber} TTN: ${ttnNumber} ${ttnStatus} TTN Status Code: ${ttnStatusCode}`,
             sheetNotFound: (sheetName) => `Error: Sheet with name "${sheetName}" not found.`,
             isEmptySheet: (sheetName) => `Sheet: ${sheetName} No data rows to process.`,
             descriptionIsNotOk: (rowNumber, description) => `Row: ${rowNumber} Description is empty or not a string.`,
