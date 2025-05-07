@@ -64,7 +64,8 @@ function getConfig() {
             onGetTTNStatusError: (error, rowNumber, ttnNumber) => `Row ${rowNumber}: Error calling getTTNStatus for TTN ${ttnNumber}: ${error}`,
             onSheetUpdateSuccess: (sheetName) => `Successfully updated statuses and dates in '${sheetName}'.`,
             onSheetUpdateError: (error, sheetName) => `Error writing values to '${sheetName}': ${error}`,
-            onScriptError: (error, scriptName) => `❌ Загальна помилка: Скрипт ${scriptName} виконано з помилкою ${error}`
+            onScriptError: (error, scriptName) => `❌ Загальна помилка: Скрипт ${scriptName} виконано з помилкою ${error}`,
+            ttnDataIsNull: (rowNumber, ttnNumber) => `Row: ${rowNumber} Skip row due to null from getTTNStatus(${ttnNumber})`,
         }
     }
 }

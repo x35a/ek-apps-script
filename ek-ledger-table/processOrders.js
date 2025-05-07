@@ -70,12 +70,12 @@ function processOrders(config) {
       }
 
       try {
-        const ttnData = getTTNStatus(ttnNumber);
+        const ttnData = getTTNStatus(ttnNumber); // TODO rename to getTTNData
 
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
         
         if (!ttnData) {
-          Logger.log(`Row: ${rowNumber} Пропускаєм рядок через невдалий запит в getTTNStatus(${ttnNumber})`);
+          Logger.log(config.log.ttnDataIsNull(rowNumber, ttnNumber));
           continue;
         }
 
