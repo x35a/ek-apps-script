@@ -1,4 +1,4 @@
-function processOrders3(config) {
+function processOrders(config) {
 
   const email = config.email;
   let subject = config.subject(config.scriptName);
@@ -123,13 +123,15 @@ function processOrders3(config) {
       Logger.log(config.log.onSheetUpdateError(error, ordersSheetName));
     }
 
-    if (!rowsForBalanceSheet.length) {
-      Logger.log(config.log.noOrdersToUpdateFound(balanceSheetName, email, subject));
-      getLogsAndSendEmail(email, subject);
-      return;
-    }
 
     if (config.needsBalanceSheet) {
+      
+      if (!rowsForBalanceSheet.length) {
+        Logger.log(config.log.noOrdersToUpdateFound(balanceSheetName, email, subject));
+        getLogsAndSendEmail(email, subject);
+        return;
+      }
+
       // --- Write collected data to Balance Sheet ---
       try {
         const balanceRangeToWrite = balanceSheet.getRange(
