@@ -49,7 +49,7 @@ function getConfig() {
 
         log: {
             sheetNotFound: (sheetName) => `Error: Sheet with name "${sheetName}" not found.`,
-            isEmptySheet: (sheetName, firstRowToConsider, lastRow) => `Sheet: ${sheetName} No data rows to process.`,
+            isEmptySheet: (sheetName) => `Sheet: ${sheetName} No data rows to process.`,
             orderStatusIs: (orderStatus, expectedOrderStatus) => `Order status is not "${expectedOrderStatus}".`,
             descriptionIsOk: (rowNumber, description) => `Row: ${rowNumber} Description is empty or not a string.`,
             ttnNumberFound: (ttnNumber, rowNumber, description) => `Row: ${rowNumber} No TTN (20...) found in description: "${description}"`,

@@ -9,36 +9,11 @@ function processOrders3(config) {
     const ordersSheetName = config.ordersSheet.name;
     const balanceSheetName = config.balanceSheet.name;
 
-    // TODO what if make a getSheet func includes checks from SpreadsheetApp to isEmptySheet
-    // test errors
+    const {sheet: ordersSheet, firstRowToConsider: ordersSheetFirstRowToConsider, lastRow: ordersSheetLastRow} = getSheet(ordersSheetName, config);
+    const {sheet: balanceSheet, firstRowToConsider: balanceSheetFirstRowToConsider, lastRow: balanceSheetLastRow} = getSheet(balanceSheetName, config);
 
-    const ordersSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ordersSheetName);
-    const balanceSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(balanceSheetName);
-
-    if (!ordersSheet) {
-      // onSheetNotFound(ordersSheetName, email, subject);
-      Logger.log(config.log.sheetNotFound(ordersSheetName));
+    if (!ordersSheet || !balanceSheet) {
       getLogsAndSendEmail(email, subject);
-      return;
-    }
-    if (!balanceSheet) {
-      // onSheetNotFound(balanceSheetName, email, subject);
-      Logger.log(config.log.sheetNotFound(balanceSheetName));
-      getLogsAndSendEmail(email, subject);
-      return;
-    }
-
-    const ordersSheetFirstRowToConsider = config.firstDataRow; // Skip header row
-    const ordersSheetLastRow = ordersSheet.getLastRow()
-    if (isEmptySheet(ordersSheetName, ordersSheetFirstRowToConsider, ordersSheetLastRow)) {
-      getLogsAndSendEmail(email, subject)
-      return;
-    }
-
-    const balanceSheetFirstRowToConsider = config.firstDataRow; // Skip header row
-    const balanceSheetLastRow = balanceSheet.getLastRow()
-    if (isEmptySheet(balanceSheetName, balanceSheetFirstRowToConsider, balanceSheetLastRow)) {
-      getLogsAndSendEmail(email, subject)
       return;
     }
 

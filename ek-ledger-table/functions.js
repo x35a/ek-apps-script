@@ -1,16 +1,25 @@
-// function onSheetNotFound(sheetName, email, subject) {
-//     Logger.log(`Error: Sheet with name "${sheetName}" not found.`);
-//     getLogsAndSendEmail(email, subject);
-//     return
-// }
+function getSheet(sheetName, config) {
+    try {
+        const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
 
-function isEmptySheet(sheetName, firstRowToConsider, lastRow) {
-    if (lastRow < firstRowToConsider) {
-        Logger.log(`Sheet: ${sheetName} No data rows to process.`);
-        return true;
-    }
-    else {
-        return false;
+        if (!sheet) {
+            Logger.log(config.log.sheetNotFound(sheetName));
+            return
+        }
+
+        const firstRowToConsider = config.firstDataRow;
+        const lastRow = sheet.getLastRow();
+
+        if (lastRow < firstRowToConsider) {
+            Logger.log(config.log.isEmptySheet(sheetName));
+            return
+        }
+
+        return {sheet, firstRowToConsider, lastRow};
+
+    } catch (error) {
+        Logger.log(`Error: in getSheet() function ${error}`);
+        return
     }
 }
 
