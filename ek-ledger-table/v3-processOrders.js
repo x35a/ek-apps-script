@@ -79,7 +79,7 @@ function processOrders3(config) {
           continue;
         }
 
-        if (!func.paymentAmountIsOk((AfterpaymentOnGoodsCost || LastAmountTransferGM), priceValue, rowNumber)) continue;
+        if (!func.paymentAmountIsOk(rowNumber, (AfterpaymentOnGoodsCost || LastAmountTransferGM), priceValue, cardValue)) continue;
 
         if (ttnStatusCode !== '9' && ttnStatusCode !== '10' && ttnStatusCode !== '11') continue;
 

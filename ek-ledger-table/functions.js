@@ -27,8 +27,13 @@ const func = {
         }
     },
 
-    paymentAmountIsOk(ttnAmount, sheetPriceValue, rowNumber) {
-        // TODO skip error if ttnAmount is "" but orderstatus if wfp of prepay or prompay
+    paymentAmountIsOk(rowNumber, ttnAmount, sheetPriceValue, cardValue) {
+        // Special cases for empty ttnAmount
+        if (!ttnAmount && (cardValue.toLowerCase().includes('wfp') || 
+                           cardValue.toLowerCase().includes('prepay') || 
+                           cardValue.toLowerCase().includes('промоплата'))) {
+            return true;
+        }
 
         // Зберігаємо оригінальні значення для логування
         const originalAmount = ttnAmount;
