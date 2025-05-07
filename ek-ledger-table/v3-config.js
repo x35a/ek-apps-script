@@ -45,6 +45,23 @@ function getConfig() {
                 },
                 needsBalanceSheet: false
             }
+        },
+
+        log: {
+            sheetNotFound: (sheetName) => `Error: Sheet with name "${sheetName}" not found.`,
+            isEmptySheet: (sheetName, firstRowToConsider, lastRow) => `Sheet: ${sheetName} No data rows to process.`,
+            orderStatusIs: (orderStatus, expectedOrderStatus) => `Order status is not "${expectedOrderStatus}".`,
+            descriptionIsOk: (rowNumber, description) => `Row: ${rowNumber} Description is empty or not a string.`,
+            ttnNumberFound: (ttnNumber, rowNumber, description) => `Row: ${rowNumber} No TTN (20...) found in description: "${description}"`,
+            logTtnParams: (ttnNumber, ttnStatus, ttnStatusCode, rowNumber) => `TTN: ${ttnNumber} ${ttnStatus} TTN Status Code: ${ttnStatusCode} Row: ${rowNumber}`,
+            statusCodeIsOk: (ttnStatusCode, ttnNumber, rowNumber) => `TTN: ${ttnNumber} Row: ${rowNumber} StatusCode null/undefined: ${ttnStatusCode}`,
+            orderIsReceived: (ttnStatusCode, ttnStatus, ttnNumber, rowNumber) => `TTN: ${ttnNumber} Row: ${rowNumber} The type of 'ttnStatusCode' is: ${typeof ttnStatusCode} but 'string' is expected`,
+            onGetTTNStatusError: (error, rowNumber, ttnNumber) => `Row ${rowNumber}: Error calling getTTNStatus for TTN ${ttnNumber}: ${error}`,
+            noOrdersToUpdateFound: (sheetName, email, subject) => `No values in '${sheetName}' needed update.`,
+            onSheetUpdateSuccess: (sheetName) => `Successfully updated statuses and dates in '${sheetName}'.`,
+            onSheetUpdateError: (error, sheetName) => `Error writing values to '${sheetName}': ${error}`,
+            onScriptError: (error, scriptName, subject) => `❌ Загальна помилка: ${error}`,
+            paymentAmountIsOk: (ttnAmount, sheetPriceValue) => `Можлива помилка в сумі оплати: значення не збігаються (ttnAmount: "${originalAmount}", sheetPriceValue: "${originalPriceValue}")`,
         }
     }
 }

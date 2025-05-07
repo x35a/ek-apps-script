@@ -1,8 +1,8 @@
-function onSheetNotFound(sheetName, email, subject) {
-    Logger.log(`Error: Sheet with name "${sheetName}" not found.`);
-    getLogsAndSendEmail(email, subject);
-    return
-}
+// function onSheetNotFound(sheetName, email, subject) {
+//     Logger.log(`Error: Sheet with name "${sheetName}" not found.`);
+//     getLogsAndSendEmail(email, subject);
+//     return
+// }
 
 function isEmptySheet(sheetName, firstRowToConsider, lastRow) {
     if (lastRow < firstRowToConsider) {
@@ -102,7 +102,7 @@ function paymentAmountIsOk(ttnAmount, sheetPriceValue) {
 
     // Перевірка на збіг значень (без пробілів)
     if (str !== priceStr) {
-        Logger.log(`Можлива помилка в сумі оплати: значення не збігаються (ttnAmount: "${originalAmount}", sheetPriceValue: "${originalPriceValue}")`); // TODO лог выводится перед ттн
+        Logger.log(`Можлива помилка в сумі оплати: значення не збігаються (ttnAmount: "${originalAmount}", sheetPriceValue: "${originalPriceValue}")`);
         return false;
     }
 

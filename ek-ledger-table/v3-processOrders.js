@@ -9,15 +9,22 @@ function processOrders3(config) {
     const ordersSheetName = config.ordersSheet.name;
     const balanceSheetName = config.balanceSheet.name;
 
+    // TODO what if make a getSheet func includes checks from SpreadsheetApp to isEmptySheet
+    // test errors
+
     const ordersSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ordersSheetName);
     const balanceSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(balanceSheetName);
 
     if (!ordersSheet) {
-      onSheetNotFound(ordersSheetName, email, subject);
+      // onSheetNotFound(ordersSheetName, email, subject);
+      Logger.log(config.log.sheetNotFound(ordersSheetName));
+      getLogsAndSendEmail(email, subject);
       return;
     }
     if (!balanceSheet) {
-      onSheetNotFound(balanceSheetName, email, subject);
+      // onSheetNotFound(balanceSheetName, email, subject);
+      Logger.log(config.log.sheetNotFound(balanceSheetName));
+      getLogsAndSendEmail(email, subject);
       return;
     }
 
@@ -47,7 +54,7 @@ function processOrders3(config) {
       ordersSheetFirstRowToConsider,
       ordersSheetDescriptionColIndex + 1, // 1-based start column (A)
       ordersSheetLastRow - ordersSheetFirstRowToConsider + 1,
-      11 // Read 11 columns (A through K) // TODO rm getLastRow
+      11 // Read 11 columns (A through K)
     );
     const ordersSheetValues = ordersSheetRangeToRead.getValues();
 
@@ -146,6 +153,7 @@ function processOrders3(config) {
     if (config.needsBalanceSheet) {
       // --- Write collected data to Balance Sheet ---
       try {
+        // TODO move balanceLastRow and balanceRangeToWrite upside
         const balanceLastRow = balanceSheet.getLastRow();
         const balanceRangeToWrite = balanceSheet.getRange(
           balanceLastRow + 1, // Start writing in the next empty row
