@@ -1,5 +1,6 @@
 function processOrders(config) {
-
+  
+  const { getSheet, paymentAmountIsOk } = functions();
   const email = config.email;
   let subject = config.subject(config.scriptName);
   const scriptName = config.scriptName;
@@ -9,11 +10,11 @@ function processOrders(config) {
     const ordersSheetName = config.ordersSheet.name;
     const balanceSheetName = config.balanceSheet.name;
 
-    const { sheet: ordersSheet, firstRowToConsider: ordersSheetFirstRowToConsider, lastRow: ordersSheetLastRow } = func.getSheet(ordersSheetName, config);
-    const { sheet: balanceSheet, firstRowToConsider: balanceSheetFirstRowToConsider, lastRow: balanceSheetLastRow } = func.getSheet(balanceSheetName, config);
+    const { sheet: ordersSheet, firstRowToConsider: ordersSheetFirstRowToConsider, lastRow: ordersSheetLastRow } = getSheet(ordersSheetName, config);
+    const { sheet: balanceSheet, firstRowToConsider: balanceSheetFirstRowToConsider, lastRow: balanceSheetLastRow } = getSheet(balanceSheetName, config);
 
     if (!ordersSheet || !balanceSheet) {
-      getLogsAndSendEmail(email, subject);
+      getLogsAndSendEmail(email, subject); // TODO wrong subject
       return;
     }
 
@@ -79,7 +80,7 @@ function processOrders(config) {
           continue;
         }
 
-        if (!func.paymentAmountIsOk(rowNumber, (AfterpaymentOnGoodsCost || LastAmountTransferGM), priceValue, cardValue)) continue;
+        if (!paymentAmountIsOk(rowNumber, (AfterpaymentOnGoodsCost || LastAmountTransferGM), priceValue, cardValue)) continue;
 
         if (ttnStatusCode !== '9' && ttnStatusCode !== '10' && ttnStatusCode !== '11') continue;
 

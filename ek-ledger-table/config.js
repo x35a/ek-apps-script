@@ -6,7 +6,7 @@ function getConfig() {
             subjectOnError: (scriptName) => `❌ Помилка у скрипті ${scriptName}`,
 
             ordersSheet: {
-                name: 'orders',
+                name: 'orderstest',
                 col: {
                     description: 1, // Column A
                     price: 2, // Column B
@@ -17,7 +17,7 @@ function getConfig() {
             },
 
             balanceSheet: {
-                name: 'balance',
+                name: 'balancetest',
                 col: {
                     total: 1, // Column A
                     date: 2, // Column B
