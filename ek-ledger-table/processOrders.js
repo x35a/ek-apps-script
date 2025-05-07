@@ -1,9 +1,10 @@
 function processOrders(config) {
   
   const { getSheet, paymentAmountIsOk } = functions();
-  const email = config.email;
-  let subject = config.subject(config.scriptName);
   const scriptName = config.scriptName;
+  const email = config.email;
+  const subjectOnSuccess = config.subjectOnSuccess(scriptName);
+  const subjectOnError = config.subjectOnError(scriptName);
   const loopTimeout = config.loopTimeout;
 
   try {
@@ -14,7 +15,7 @@ function processOrders(config) {
     const { sheet: balanceSheet, firstRowToConsider: balanceSheetFirstRowToConsider, lastRow: balanceSheetLastRow } = getSheet(balanceSheetName, config);
 
     if (!ordersSheet || !balanceSheet) {
-      getLogsAndSendEmail(email, subject); // TODO wrong subject
+      getLogsAndSendEmail(email, subjectOnError);
       return;
     }
 
@@ -111,8 +112,8 @@ function processOrders(config) {
     }
 
     if (!updatesMadeInOrdersSheet) {
-      Logger.log(config.log.noOrdersToUpdateFound(ordersSheetName, email, subject));
-      getLogsAndSendEmail(email, subject);
+      Logger.log(config.log.noOrdersToUpdateFound(ordersSheetName, email, subjectOnSuccess));
+      getLogsAndSendEmail(email, subjectOnSuccess);
       return;
     }
 
@@ -128,8 +129,8 @@ function processOrders(config) {
     if (config.needsBalanceSheet) {
       
       if (!rowsForBalanceSheet.length) {
-        Logger.log(config.log.noOrdersToUpdateFound(balanceSheetName, email, subject));
-        getLogsAndSendEmail(email, subject);
+        Logger.log(config.log.noOrdersToUpdateFound(balanceSheetName, email, subjectOnSuccess));
+        getLogsAndSendEmail(email, subjectOnSuccess);
         return;
       }
 
@@ -150,10 +151,10 @@ function processOrders(config) {
       }
     }
 
-  } catch (error) {
-    subject = config.subjectOnError(scriptName);
-    Logger.log(config.log.onScriptError(error, scriptName, subject));
-  }
+    getLogsAndSendEmail(email, subjectOnSuccess);
 
-  getLogsAndSendEmail(config.email, subject)
+  } catch (error) {
+    Logger.log(config.log.onScriptError(error, scriptName));
+    getLogsAndSendEmail(email, subjectOnError);
+  }
 }

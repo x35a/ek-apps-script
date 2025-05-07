@@ -2,7 +2,7 @@ function getConfig() {
     return {
         common: {
             email: "ros.g6w@gmail.com",
-            subject: (scriptName) => `✅ Скрипт ${scriptName} виконано успішно`,
+            subjectOnSuccess: (scriptName) => `✅ Скрипт ${scriptName} виконано успішно`,
             subjectOnError: (scriptName) => `❌ Помилка у скрипті ${scriptName}`,
 
             ordersSheet: {
@@ -59,7 +59,7 @@ function getConfig() {
             noOrdersToUpdateFound: (sheetName, email, subject) => `No values in '${sheetName}' needed update.`,
             onSheetUpdateSuccess: (sheetName) => `Successfully updated statuses and dates in '${sheetName}'.`,
             onSheetUpdateError: (error, sheetName) => `Error writing values to '${sheetName}': ${error}`,
-            onScriptError: (error, scriptName, subject) => `❌ Загальна помилка: ${error}`
+            onScriptError: (error, scriptName) => `❌ Загальна помилка: Скрипт ${scriptName} виконано з помилкою ${error}`
         }
     }
 }
