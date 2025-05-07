@@ -6,7 +6,7 @@ function getConfig() {
             subjectOnError: (scriptName) => `❌ Помилка у скрипті ${scriptName}`,
 
             ordersSheet: {
-                name: 'orders',
+                name: 'orderstest',
                 col: {
                     description: 1, // Column A
                     price: 2, // Column B
@@ -17,7 +17,7 @@ function getConfig() {
             },
 
             balanceSheet: {
-                name: 'balance',
+                name: 'balancetest',
                 col: {
                     total: 1, // Column A
                     date: 2, // Column B
@@ -36,7 +36,11 @@ function getConfig() {
                 cardValidator: function (card) {
                     return typeof card === 'string' && card.includes('7423');
                 },
-                needsBalanceSheet: true
+                needsBalanceSheet: true,
+                card7423LastTransactionStatusIsOk: (rowNumber, LastTransactionStatusGM, LastCreatedOnTheBasisDocumentType) => {
+                    Logger.log(`Row: ${rowNumber} LastTransactionStatusGM: ${LastTransactionStatusGM || 'статус відсутній'} LastCreatedOnTheBasisDocumentType: ${LastCreatedOnTheBasisDocumentType || 'статус відсутній'}`);
+                    return LastTransactionStatusGM === 'Видача';
+                }
             },
             card1048: {
                 card: '1048',
@@ -44,7 +48,8 @@ function getConfig() {
                 cardValidator: function (card) {
                     return typeof card === 'string' && !card.includes('7423');
                 },
-                needsBalanceSheet: false
+                needsBalanceSheet: false,
+                card7423LastTransactionStatusIsOk: (rowNumber, LastTransactionStatusGM, LastCreatedOnTheBasisDocumentType) => { return true; }
             }
         },
 

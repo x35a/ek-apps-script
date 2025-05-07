@@ -70,7 +70,7 @@ function processOrders(config) {
       }
 
       try {
-        const { statusCode: ttnStatusCode, status: ttnStatus, AfterpaymentOnGoodsCost, LastAmountTransferGM } = getTTNStatus(ttnNumber);
+        const { statusCode: ttnStatusCode, status: ttnStatus, AfterpaymentOnGoodsCost, LastAmountTransferGM, LastTransactionStatusGM, LastCreatedOnTheBasisDocumentType } = getTTNStatus(ttnNumber);
 
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
 
@@ -82,6 +82,8 @@ function processOrders(config) {
         }
 
         if (!paymentAmountIsOk(rowNumber, (AfterpaymentOnGoodsCost || LastAmountTransferGM), priceValue, cardValue)) continue;
+
+        if (!config.card7423LastTransactionStatusIsOk(rowNumber, LastTransactionStatusGM, LastCreatedOnTheBasisDocumentType)) continue;
 
         if (ttnStatusCode !== '9' && ttnStatusCode !== '10' && ttnStatusCode !== '11') continue;
 

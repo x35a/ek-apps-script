@@ -52,10 +52,12 @@ function getTTNStatus(ttn) {
 
     const statusCode = resultObject.data[0].StatusCode;
     const status = resultObject.data[0].Status;
-    const AfterpaymentOnGoodsCost = resultObject.data[0].AfterpaymentOnGoodsCost // fop afterpayment
-    const LastAmountTransferGM = resultObject.data[0].LastAmountTransferGM // privat person afterpayment
+    const AfterpaymentOnGoodsCost = resultObject.data[0].AfterpaymentOnGoodsCost; // fop afterpayment
+    const LastAmountTransferGM = resultObject.data[0].LastAmountTransferGM; // privat person afterpayment
+    const LastTransactionStatusGM = resultObject.data[0].LastTransactionStatusGM;
+    const LastCreatedOnTheBasisDocumentType  = resultObject.data[0].LastCreatedOnTheBasisDocumentType;
 
-    return { statusCode, status, AfterpaymentOnGoodsCost, LastAmountTransferGM };
+    return { statusCode, status, AfterpaymentOnGoodsCost, LastAmountTransferGM, LastTransactionStatusGM, LastCreatedOnTheBasisDocumentType };
 
   } catch (error) {
     Logger.log(`Fetch Error: ${error.message}`);
