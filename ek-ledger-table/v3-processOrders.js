@@ -9,8 +9,8 @@ function processOrders3(config) {
     const ordersSheetName = config.ordersSheet.name;
     const balanceSheetName = config.balanceSheet.name;
 
-    const {sheet: ordersSheet, firstRowToConsider: ordersSheetFirstRowToConsider, lastRow: ordersSheetLastRow} = getSheet(ordersSheetName, config);
-    const {sheet: balanceSheet, firstRowToConsider: balanceSheetFirstRowToConsider, lastRow: balanceSheetLastRow} = getSheet(balanceSheetName, config);
+    const {sheet: ordersSheet, firstRowToConsider: ordersSheetFirstRowToConsider, lastRow: ordersSheetLastRow} = func.getSheet(ordersSheetName, config);
+    const {sheet: balanceSheet, firstRowToConsider: balanceSheetFirstRowToConsider, lastRow: balanceSheetLastRow} = func.getSheet(balanceSheetName, config);
 
     if (!ordersSheet || !balanceSheet) {
       getLogsAndSendEmail(email, subject);
@@ -51,28 +51,28 @@ function processOrders3(config) {
       const rowNumber = i + ordersSheetFirstRowToConsider; // Actual row number in Orders Sheet
       // const cardString = String(cardValue);
 
-      if (!orderStatusIs(currentStatus, 'shipped')) continue;
+      if (!func.orderStatusIs(currentStatus, 'shipped')) continue;
 
       if (!config.cardValidator(cardValue)) continue;
 
-      if (!descriptionIsOk(rowNumber, description)) continue;
+      if (!func.descriptionIsOk(rowNumber, description, config)) continue;
 
       const ttnNumber = findNpTtnNumber(description);
 
-      if (!ttnNumberFound(ttnNumber, rowNumber, description)) continue;
+      if (!func.npTtnNumberFound(ttnNumber, rowNumber, description, config)) continue;
 
       try {
         const { statusCode: ttnStatusCode, status: ttnStatus, AfterpaymentOnGoodsCost, LastAmountTransferGM } = getTTNStatus(ttnNumber);
 
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
 
-        logTtnParams(ttnNumber, ttnStatus, ttnStatusCode, rowNumber);
+        func.logTtnParams(ttnNumber, ttnStatus, ttnStatusCode, rowNumber);
 
-        if (!statusCodeIsOk(ttnStatusCode, ttnNumber, rowNumber)) continue;
+        if (!func.statusCodeIsOk(ttnStatusCode, ttnNumber, rowNumber)) continue;
 
-        if (!paymentAmountIsOk((AfterpaymentOnGoodsCost || LastAmountTransferGM), priceValue)) continue;
+        if (!func.paymentAmountIsOk((AfterpaymentOnGoodsCost || LastAmountTransferGM), priceValue)) continue;
 
-        if (!orderIsReceived(ttnStatusCode, ttnStatus, ttnNumber, rowNumber)) continue;
+        if (!func.orderIsReceived(ttnStatusCode)) continue;
 
         if (config.needsBalanceSheet) {
           // Collect data for Balance Sheet
@@ -94,27 +94,29 @@ function processOrders3(config) {
         updatesMadeInOrdersSheet = true; // Mark Orders Sheet for update
 
       } catch (error) {
-        onGetTTNStatusError(error, rowNumber, ttnNumber);
+        Logger.log(config.log.onGetTTNStatusError(error, rowNumber, ttnNumber));
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
       }
 
     }
 
     if (!updatesMadeInOrdersSheet) {
-      noOrdersToUpdateFound(ordersSheetName, email, subject)
+      Logger.log(config.log.noOrdersToUpdateFound(ordersSheetName, email, subject));
+      getLogsAndSendEmail(email, subject);
       return;
     }
 
     // --- Write status updates back to Orders Sheet ---
     try {
       ordersSheetRangeToRead.setValues(ordersSheetValues);
-      onSheetUpdateSuccess(ordersSheetName);
+      Logger.log(config.log.onSheetUpdateSuccess(ordersSheetName));
     } catch (error) {
-      onSheetUpdateError(error, ordersSheetName);
+      Logger.log(config.log.onSheetUpdateError(error, ordersSheetName));
     }
 
     if (!rowsForBalanceSheet.length) {
-      noOrdersToUpdateFound(balanceSheetName, email, subject)
+      Logger.log(config.log.noOrdersToUpdateFound(balanceSheetName, email, subject));
+      getLogsAndSendEmail(email, subject);
       return;
     }
 
@@ -132,12 +134,13 @@ function processOrders3(config) {
 
         rowsForBalanceSheet.forEach(rowForBalanceSheet => Logger.log(`${rowForBalanceSheet[0]} ${rowForBalanceSheet[2]} added to '${balanceSheetName}'`));
       } catch (error) {
-        onSheetUpdateError(error, balanceSheetName);
+        Logger.log(config.log.onSheetUpdateError(error, balanceSheetName));
       }
     }
 
   } catch (error) {
-    onScriptError(error, scriptName, subject);
+    subject = config.subjectOnError(scriptName);
+    Logger.log(config.log.onScriptError(error, scriptName, subject));
   }
 
   getLogsAndSendEmail(config.email, subject)
