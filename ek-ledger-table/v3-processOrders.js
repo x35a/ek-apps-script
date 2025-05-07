@@ -66,7 +66,7 @@ function processOrders3(config) {
 
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
 
-        func.logTtnParams(ttnNumber, ttnStatus, ttnStatusCode, rowNumber);
+        Logger.log(config.log.ttnParams(ttnNumber, ttnStatus, ttnStatusCode, rowNumber));
 
         if (!func.statusCodeIsOk(ttnStatusCode, ttnNumber, rowNumber)) continue;
 

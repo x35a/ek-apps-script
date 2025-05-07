@@ -45,11 +45,6 @@ const func = {
         return true;
     },
 
-    logTtnParams(ttnNumber, ttnStatus, ttnStatusCode, rowNumber) {
-        Logger.log(config.log.ttnParams(ttnNumber, ttnStatus, ttnStatusCode, rowNumber));
-        return;
-    },
-
     statusCodeIsOk(ttnStatusCode, ttnNumber, rowNumber) {
         if (ttnStatusCode === null || ttnStatusCode === undefined) {
             Logger.log(config.log.statusCodeIsNotOk(ttnStatusCode, ttnNumber, rowNumber));
