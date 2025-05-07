@@ -70,9 +70,16 @@ function processOrders(config) {
       }
 
       try {
-        const { statusCode: ttnStatusCode, status: ttnStatus, AfterpaymentOnGoodsCost, LastAmountTransferGM, LastTransactionStatusGM, LastCreatedOnTheBasisDocumentType } = getTTNStatus(ttnNumber);
+        const ttnData = getTTNStatus(ttnNumber);
 
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
+        
+        if (!ttnData) {
+          Logger.log(`Row: ${rowNumber} Пропускаєм рядок через невдалий запит в getTTNStatus(${ttnNumber})`);
+          continue;
+        }
+
+        const { statusCode: ttnStatusCode, status: ttnStatus, AfterpaymentOnGoodsCost, LastAmountTransferGM, LastTransactionStatusGM, LastCreatedOnTheBasisDocumentType } = ttnData;
 
         Logger.log(config.log.ttnParams(ttnNumber, ttnStatus, ttnStatusCode, rowNumber));
 
