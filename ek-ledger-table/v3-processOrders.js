@@ -33,13 +33,6 @@ function processOrders3(config) {
     );
     const ordersSheetValues = ordersSheetRangeToRead.getValues();
 
-    // --- Balance Sheet Column Indices (0-based for array) ---
-    // Based on screenshot: Total (A), Date (B), Description (C)
-    const balanceTotalColIndex = config.balanceSheet.col.total - 1;     // Column A
-    const balanceDateColIndex = config.balanceSheet.col.date - 1;      // Column B
-    const balanceDescriptionColIndex = config.balanceSheet.col.description - 1; // Column C
-    const balanceHeaderRow = 1; // Assuming balance sheet has a header row
-
     const today = new Date(); // Отримуємо об'єкт дати один раз
     // === ДОДАНО: Отримуємо часовий пояс таблиці для форматування дати ===
     const spreadsheetTimeZone = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
@@ -128,19 +121,17 @@ function processOrders3(config) {
     if (config.needsBalanceSheet) {
       // --- Write collected data to Balance Sheet ---
       try {
-        // TODO move balanceLastRow and balanceRangeToWrite upside
-        const balanceLastRow = balanceSheet.getLastRow();
         const balanceRangeToWrite = balanceSheet.getRange(
-          balanceLastRow + 1, // Start writing in the next empty row
-          balanceTotalColIndex + 1, // 1-based start column (A)
+          balanceSheetLastRow + 1, // Start writing in the next empty row
+          config.balanceSheet.col.total, // 1-based start column (A)
           rowsForBalanceSheet.length, // Number of rows to write
           rowsForBalanceSheet[0].length // Number of columns to write (Total, Date, Descriptions)
         );
+
         balanceRangeToWrite.setValues(rowsForBalanceSheet);
 
         rowsForBalanceSheet.forEach(rowForBalanceSheet => Logger.log(`${rowForBalanceSheet[0]} ${rowForBalanceSheet[2]} added to '${balanceSheetName}'`));
       } catch (error) {
-        Logger.log(`Error writing data to '${balanceSheetName}': ${e}`);
         onSheetUpdateError(error, balanceSheetName);
       }
     }
