@@ -1,14 +1,39 @@
 function processOrders(config) {
-
-  const { getSheet, paymentAmountIsOk, findNpTtnNumber, getTTNData, getLogsAndSendEmail } = functions();
-  const { scriptName, email, subjectOnSuccess, subjectOnError, loopTimeout, ordersSheet: ordersSheetConfig, balanceSheet: balanceSheetConfig, log, needsBalanceSheet, cardValidator, card7423LastTransactionStatusIsOk } = config;
+  const {
+    getSheet,
+    paymentAmountIsOk,
+    findNpTtnNumber,
+    getTTNData,
+    getLogsAndSendEmail,
+  } = functions();
+  const {
+    scriptName,
+    email,
+    subjectOnSuccess,
+    subjectOnError,
+    loopTimeout,
+    ordersSheet: ordersSheetConfig,
+    balanceSheet: balanceSheetConfig,
+    log,
+    needsBalanceSheet,
+    cardValidator,
+    card7423LastTransactionStatusIsOk,
+  } = config;
 
   try {
     const ordersSheetName = ordersSheetConfig.name;
     const balanceSheetName = balanceSheetConfig.name;
 
-    const { sheet: ordersSheet, firstRowToConsider: ordersSheetFirstRowToConsider, lastRow: ordersSheetLastRow } = getSheet(ordersSheetName, config);
-    const { sheet: balanceSheet, firstRowToConsider: balanceSheetFirstRowToConsider, lastRow: balanceSheetLastRow } = getSheet(balanceSheetName, config);
+    const {
+      sheet: ordersSheet,
+      firstRowToConsider: ordersSheetFirstRowToConsider,
+      lastRow: ordersSheetLastRow,
+    } = getSheet(ordersSheetName, config);
+    const {
+      sheet: balanceSheet,
+      firstRowToConsider: balanceSheetFirstRowToConsider,
+      lastRow: balanceSheetLastRow,
+    } = getSheet(balanceSheetName, config);
 
     if (!ordersSheet || !balanceSheet) {
       getLogsAndSendEmail(email, subjectOnError);
@@ -17,11 +42,13 @@ function processOrders(config) {
 
     // --- Orders Sheet Column Indices (0-based for array) ---
 
-    const ordersSheetDescriptionColIndex = ordersSheetConfig.col.description - 1; // Column A
-    const ordersSheetPriceColIndex = ordersSheetConfig.col.price - 1;       // Column B
-    const ordersSheetCardColIndex = ordersSheetConfig.col.card - 1;         // Column G
-    const ordersSheetStatusColIndex = ordersSheetConfig.col.status - 1;       // Column H
-    const ordersSheetStatusUpdatedDateColIndex = ordersSheetConfig.col.statusUpdatedDate - 1; // Column K (1-based 11 -> 0-based 10)
+    const ordersSheetDescriptionColIndex =
+      ordersSheetConfig.col.description - 1; // Column A
+    const ordersSheetPriceColIndex = ordersSheetConfig.col.price - 1; // Column B
+    const ordersSheetCardColIndex = ordersSheetConfig.col.card - 1; // Column G
+    const ordersSheetStatusColIndex = ordersSheetConfig.col.status - 1; // Column H
+    const ordersSheetStatusUpdatedDateColIndex =
+      ordersSheetConfig.col.statusUpdatedDate - 1; // Column K (1-based 11 -> 0-based 10)
     // Reading up to Column K (11 columns starting from A) includes all needed cols.
     const ordersSheetRangeToRead = ordersSheet.getRange(
       ordersSheetFirstRowToConsider,
@@ -33,7 +60,8 @@ function processOrders(config) {
 
     const today = new Date(); // Отримуємо об'єкт дати один раз
     // === ДОДАНО: Отримуємо часовий пояс таблиці для форматування дати ===
-    const spreadsheetTimeZone = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+    const spreadsheetTimeZone =
+      SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
     // ===================================================================
 
     const rowsForBalanceSheet = [];
@@ -49,11 +77,16 @@ function processOrders(config) {
       const rowNumber = i + ordersSheetFirstRowToConsider; // Actual row number in Orders Sheet
       // const cardString = String(cardValue);
 
-      if (!currentStatus || typeof currentStatus !== 'string' || currentStatus.toLowerCase() !== 'shipped') continue;
+      if (
+        !currentStatus ||
+        typeof currentStatus !== "string" ||
+        currentStatus.toLowerCase() !== "shipped"
+      )
+        continue;
 
       if (!cardValidator(cardValue)) continue;
 
-      if (!description || typeof description !== 'string') {
+      if (!description || typeof description !== "string") {
         Logger.log(log.descriptionIsNotOk(rowNumber, description));
         continue;
       }
@@ -75,49 +108,89 @@ function processOrders(config) {
           continue;
         }
 
-        const { statusCode: ttnStatusCode, status: ttnStatus, AfterpaymentOnGoodsCost, LastAmountTransferGM, LastTransactionStatusGM, LastCreatedOnTheBasisDocumentType } = ttnData;
+        const {
+          statusCode: ttnStatusCode,
+          status: ttnStatus,
+          AfterpaymentOnGoodsCost,
+          LastAmountTransferGM,
+          LastTransactionStatusGM,
+          LastCreatedOnTheBasisDocumentType,
+        } = ttnData;
 
-        Logger.log(log.ttnParams(ttnNumber, ttnStatus, ttnStatusCode, rowNumber));
+        Logger.log(
+          log.ttnParams(ttnNumber, ttnStatus, ttnStatusCode, rowNumber)
+        );
 
-        if (typeof ttnStatusCode !== 'string' || ttnStatusCode === null || ttnStatusCode === undefined) {
-          Logger.log(log.statusCodeIsNotOk(ttnStatusCode, ttnNumber, rowNumber));
+        if (
+          typeof ttnStatusCode !== "string" ||
+          ttnStatusCode === null ||
+          ttnStatusCode === undefined
+        ) {
+          Logger.log(
+            log.statusCodeIsNotOk(ttnStatusCode, ttnNumber, rowNumber)
+          );
           continue;
         }
 
-        if (!paymentAmountIsOk(rowNumber, (AfterpaymentOnGoodsCost || LastAmountTransferGM), priceValue, cardValue)) continue;
+        if (
+          !paymentAmountIsOk(
+            rowNumber,
+            AfterpaymentOnGoodsCost || LastAmountTransferGM,
+            priceValue,
+            cardValue
+          )
+        )
+          continue;
 
-        if (!card7423LastTransactionStatusIsOk(rowNumber, LastTransactionStatusGM, LastCreatedOnTheBasisDocumentType)) continue;
+        if (
+          !card7423LastTransactionStatusIsOk(
+            rowNumber,
+            LastTransactionStatusGM,
+            LastCreatedOnTheBasisDocumentType
+          )
+        )
+          continue;
 
-        if (ttnStatusCode !== '9' && ttnStatusCode !== '10' && ttnStatusCode !== '11') continue;
+        if (
+          ttnStatusCode !== "9" &&
+          ttnStatusCode !== "10" &&
+          ttnStatusCode !== "11"
+        )
+          continue;
 
         if (needsBalanceSheet) {
           // Collect data for Balance Sheet
           rowsForBalanceSheet.push([
             priceValue, // Total (Column A in Balance)
             today, // <-- Тут все ще записується об'єкт Date для Balance Sheet
-            `auto_script ${ttnNumber}` // Descriptions (Column C in Balance)
+            `auto_script ${ttnNumber}`, // Descriptions (Column C in Balance)
           ]);
         }
 
         // Update Status in Orders Sheet values array
-        ordersSheetValues[i][ordersSheetStatusColIndex] = 'done';
+        ordersSheetValues[i][ordersSheetStatusColIndex] = "done";
 
         // === ЗАСТОСОВУЄМО ФОРМАТУВАННЯ ДАТИ В РЯДОК ДЛЯ Orders Sheet ===
-        const todayFormattedString = Utilities.formatDate(today, spreadsheetTimeZone, "dd/MM/yyyy");   // Форматуємо дату
-        ordersSheetValues[i][ordersSheetStatusUpdatedDateColIndex] = todayFormattedString; // Записуємо рядок
+        const todayFormattedString = Utilities.formatDate(
+          today,
+          spreadsheetTimeZone,
+          "dd/MM/yyyy"
+        ); // Форматуємо дату
+        ordersSheetValues[i][ordersSheetStatusUpdatedDateColIndex] =
+          todayFormattedString; // Записуємо рядок
         // =============================================================
 
         updatesMadeInOrdersSheet = true; // Mark Orders Sheet for update
-
       } catch (error) {
         Logger.log(log.onGetTTNDataError(error, rowNumber, ttnNumber));
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
       }
-
     }
 
     if (!updatesMadeInOrdersSheet) {
-      Logger.log(log.noOrdersToUpdateFound(ordersSheetName, email, subjectOnSuccess));
+      Logger.log(
+        log.noOrdersToUpdateFound(ordersSheetName, email, subjectOnSuccess)
+      );
       getLogsAndSendEmail(email, subjectOnSuccess);
       return;
     }
@@ -130,11 +203,11 @@ function processOrders(config) {
       Logger.log(log.onSheetUpdateError(error, ordersSheetName));
     }
 
-
     if (needsBalanceSheet) {
-
       if (!rowsForBalanceSheet.length) {
-        Logger.log(log.noOrdersToUpdateFound(balanceSheetName, email, subjectOnSuccess));
+        Logger.log(
+          log.noOrdersToUpdateFound(balanceSheetName, email, subjectOnSuccess)
+        );
         getLogsAndSendEmail(email, subjectOnSuccess);
         return;
       }
@@ -150,14 +223,17 @@ function processOrders(config) {
 
         balanceRangeToWrite.setValues(rowsForBalanceSheet);
 
-        rowsForBalanceSheet.forEach(rowForBalanceSheet => Logger.log(`${rowForBalanceSheet[0]} ${rowForBalanceSheet[2]} added to '${balanceSheetName}'`));
+        rowsForBalanceSheet.forEach((rowForBalanceSheet) =>
+          Logger.log(
+            `${rowForBalanceSheet[0]} ${rowForBalanceSheet[2]} added to '${balanceSheetName}'`
+          )
+        );
       } catch (error) {
         Logger.log(log.onSheetUpdateError(error, balanceSheetName));
       }
     }
 
     getLogsAndSendEmail(email, subjectOnSuccess);
-
   } catch (error) {
     Logger.log(log.onScriptError(error, scriptName));
     getLogsAndSendEmail(email, subjectOnError);
