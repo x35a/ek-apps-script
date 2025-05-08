@@ -1,4 +1,4 @@
-function getTTNStatus(ttn) {
+function getTTNData(ttn) {
   // api can return ttn data which is not belong to this np account.
 
   const API_URL = "https://api.novaposhta.ua/v2.0/json/";

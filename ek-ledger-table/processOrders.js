@@ -70,7 +70,7 @@ function processOrders(config) {
       }
 
       try {
-        const ttnData = getTTNStatus(ttnNumber); // TODO rename to getTTNData
+        const ttnData = getTTNData(ttnNumber);
 
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
         
@@ -114,7 +114,7 @@ function processOrders(config) {
         updatesMadeInOrdersSheet = true; // Mark Orders Sheet for update
 
       } catch (error) {
-        Logger.log(config.log.onGetTTNStatusError(error, rowNumber, ttnNumber));
+        Logger.log(config.log.onGetTTNDataError(error, rowNumber, ttnNumber));
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
       }
 

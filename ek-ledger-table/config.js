@@ -61,11 +61,11 @@ function getConfig() {
             npTtnNumberNotFound: (rowNumber, description) => `Row: ${rowNumber} No NP TTN number (20...) found in description: "${description}"`,
             statusCodeIsNotOk: (ttnStatusCode, ttnNumber, rowNumber) => `TTN: ${ttnNumber} Row: ${rowNumber} StatusCode null/undefined: ${ttnStatusCode}`,
             noOrdersToUpdateFound: (sheetName) => `No values in '${sheetName}' needed update.`,
-            onGetTTNStatusError: (error, rowNumber, ttnNumber) => `Row ${rowNumber}: Error calling getTTNStatus for TTN ${ttnNumber}: ${error}`,
+            onGetTTNDataError: (error, rowNumber, ttnNumber) => `Row ${rowNumber}: Error calling getTTNData for TTN ${ttnNumber}: ${error}`,
             onSheetUpdateSuccess: (sheetName) => `Successfully updated statuses and dates in '${sheetName}'.`,
             onSheetUpdateError: (error, sheetName) => `Error writing values to '${sheetName}': ${error}`,
             onScriptError: (error, scriptName) => `❌ Загальна помилка: Скрипт ${scriptName} виконано з помилкою ${error}`,
-            ttnDataIsNull: (rowNumber, ttnNumber) => `Row: ${rowNumber} Skip row due to null from getTTNStatus(${ttnNumber})`,
+            ttnDataIsNull: (rowNumber, ttnNumber) => `Row: ${rowNumber} Skip row due to null from getTTNData(${ttnNumber})`,
         },
 
         createNew(cardPattern) {
