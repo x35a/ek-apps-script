@@ -2,9 +2,12 @@ function getConfig() {
   return {
     common: {
       email: "ros.g6w@gmail.com",
-      subjectOnSuccess: (scriptName) =>
-        `✅ Скрипт ${scriptName} виконано успішно`,
-      subjectOnError: (scriptName) => `❌ Помилка у скрипті ${scriptName}`,
+      getSubjectOnSuccess: (scriptName) => {
+        return `✅ Скрипт ${scriptName} виконано успішно`
+      },
+      getSubjectOnError: (scriptName) => {
+        return `❌ Помилка у скрипті ${scriptName}`
+      },
 
       ordersSheet: {
         name: "orders",

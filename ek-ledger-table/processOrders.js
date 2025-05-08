@@ -9,8 +9,8 @@ function processOrders(config) {
   const {
     scriptName,
     email,
-    subjectOnSuccess,
-    subjectOnError,
+    getSubjectOnSuccess,
+    getSubjectOnError,
     loopTimeout,
     ordersSheet: ordersSheetConfig,
     balanceSheet: balanceSheetConfig,
@@ -23,6 +23,8 @@ function processOrders(config) {
   try {
     const ordersSheetName = ordersSheetConfig.name;
     const balanceSheetName = balanceSheetConfig.name;
+    const subjectOnSuccess = getSubjectOnSuccess(scriptName);
+    const subjectOnError = getSubjectOnError(scriptName);
 
     const {
       sheet: ordersSheet,
