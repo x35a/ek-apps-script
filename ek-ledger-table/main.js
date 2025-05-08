@@ -3,7 +3,7 @@ function process1048Orders() {
     processOrders(config);
 }
 
-function process7423Orders() {
-    const config = getConfig().createNew(getConfig().cardPattern.card7423);
-    processOrders(config);
-}
+// function process7423Orders() {
+//     const config = getConfig().createNew(getConfig().cardPattern.card7423);
+//     processOrders(config);
+// }

@@ -1,6 +1,4 @@
 function functions() {
-    // TODO move outer functions here
-
     return {
         getSheet(sheetName, config) {
             try {
@@ -24,6 +22,85 @@ function functions() {
             } catch (error) {
                 Logger.log(`Error: in getSheet() function ${error}`);
                 return
+            }
+        },
+
+        findNpTtnNumber(description) {
+            const ttnRegex = /\b(20\d{12})\b/;
+            const match = description.match(ttnRegex);
+            return match ? match[1] : null;
+        },
+
+        getLogsAndSendEmail(email, subject) {
+            let logMessage = Logger.getLog();
+            logMessage = commonLib.cleanLogPrefix(logMessage); // Очищення та форматування логів
+            commonLib.sendEmail(email, subject, logMessage);
+        },
+
+        getTTNData(ttn) {
+            // api can return ttn data which is not belong to this np account.
+
+            const API_URL = "https://api.novaposhta.ua/v2.0/json/";
+            const scriptProperties = PropertiesService.getScriptProperties();
+            const apiKey = scriptProperties.getProperty('NOVA_POSHTA_API_KEY');
+            const data = {
+                "apiKey": apiKey,
+                "modelName": "TrackingDocumentGeneral",
+                "calledMethod": "getStatusDocuments",
+                "methodProperties": {
+                    "Documents": [
+                        {
+                            "DocumentNumber": ttn,
+                            "Phone": "380968945141"
+                        }
+                    ]
+                }
+            }
+
+            try {
+                const response = UrlFetchApp.fetch(API_URL, {
+                    method: "POST",
+                    contentType: "application/json",
+                    payload: JSON.stringify(data),
+                    muteHttpExceptions: true
+                });
+
+                const resultText = response.getContentText();
+                const resultObject = JSON.parse(resultText);
+
+                if (!resultObject.success) {
+                    Logger.log(`Nova Poshta API returned {success: false}`);
+                    Logger.log(`API Error: ${resultObject.errors ? resultObject.errors.join(', ') : 'Unknown error'}`);
+                    return null;
+                }
+
+                if (!resultObject.data || resultObject.data.length === 0) {
+                    Logger.log("Nova Poshta API returned no data");
+                    return null;
+                }
+
+                if (resultObject.warnings.length || resultObject.warningCodes.length) {
+                    Logger.log(`warnings: ${resultObject.warnings.join(', ')}`);
+                    Logger.log(`warningCodes: ${resultObject.warningCodes.join(', ')}`);
+                }
+
+                if (resultObject.info.length || resultObject.infoCodes.length) {
+                    Logger.log(`info: ${resultObject.info.join(', ')}`);
+                    Logger.log(`infoCodes: ${resultObject.infoCodes.join(', ')}`);
+                }
+
+                const statusCode = resultObject.data[0].StatusCode;
+                const status = resultObject.data[0].Status;
+                const AfterpaymentOnGoodsCost = resultObject.data[0].AfterpaymentOnGoodsCost; // fop afterpayment
+                const LastAmountTransferGM = resultObject.data[0].LastAmountTransferGM; // privat person afterpayment
+                const LastTransactionStatusGM = resultObject.data[0].LastTransactionStatusGM;
+                const LastCreatedOnTheBasisDocumentType = resultObject.data[0].LastCreatedOnTheBasisDocumentType;
+
+                return { statusCode, status, AfterpaymentOnGoodsCost, LastAmountTransferGM, LastTransactionStatusGM, LastCreatedOnTheBasisDocumentType };
+
+            } catch (error) {
+                Logger.log(`Fetch Error: ${error.message}`);
+                return null;
             }
         },
 

@@ -1,6 +1,6 @@
 function processOrders(config) {
   
-  const { getSheet, paymentAmountIsOk } = functions();
+  const { getSheet, paymentAmountIsOk, findNpTtnNumber, getTTNData, getLogsAndSendEmail } = functions();
   const scriptName = config.scriptName;
   const email = config.email;
   const subjectOnSuccess = config.subjectOnSuccess(scriptName);
