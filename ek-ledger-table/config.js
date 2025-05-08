@@ -66,6 +66,14 @@ function getConfig() {
             onSheetUpdateError: (error, sheetName) => `Error writing values to '${sheetName}': ${error}`,
             onScriptError: (error, scriptName) => `❌ Загальна помилка: Скрипт ${scriptName} виконано з помилкою ${error}`,
             ttnDataIsNull: (rowNumber, ttnNumber) => `Row: ${rowNumber} Skip row due to null from getTTNStatus(${ttnNumber})`,
+        },
+
+        createNew(cardPattern) {
+            return {
+                ...this.common,
+                ...cardPattern,
+                log: this.log
+            }
         }
     }
 }
