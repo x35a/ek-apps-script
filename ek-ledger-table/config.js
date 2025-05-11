@@ -3,10 +3,10 @@ function getConfig() {
     common: {
       email: "ros.g6w@gmail.com",
       getSubjectOnSuccess: (scriptName) => {
-        return `✅ Скрипт ${scriptName} виконано успішно`
+        return `✅ Скрипт ${scriptName} виконано успішно`;
       },
       getSubjectOnError: (scriptName) => {
-        return `❌ Помилка у скрипті ${scriptName}`
+        return `❌ Помилка у скрипті ${scriptName}`;
       },
 
       ordersSheet: {
