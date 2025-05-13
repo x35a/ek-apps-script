@@ -145,18 +145,18 @@ function processOrders(config) {
           continue;
 
         if (
+          ttnStatusCode !== "9" &&
+          ttnStatusCode !== "10" &&
+          ttnStatusCode !== "11"
+        )
+          continue;
+
+        if (
           !card7423LastTransactionStatusIsOk(
             rowNumber,
             LastTransactionStatusGM,
             LastCreatedOnTheBasisDocumentType
           )
-        )
-          continue;
-
-        if (
-          ttnStatusCode !== "9" &&
-          ttnStatusCode !== "10" &&
-          ttnStatusCode !== "11"
         )
           continue;
 

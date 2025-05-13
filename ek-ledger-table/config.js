@@ -41,20 +41,8 @@ function getConfig() {
           return typeof card === "string" && card.includes("7423");
         },
         needsBalanceSheet: true,
-        card7423LastTransactionStatusIsOk: (
-          rowNumber,
-          LastTransactionStatusGM,
-          LastCreatedOnTheBasisDocumentType
-        ) => {
-          Logger.log(
-            `Row: ${rowNumber} LastTransactionStatusGM: ${
-              LastTransactionStatusGM || "статус відсутній"
-            } LastCreatedOnTheBasisDocumentType: ${
-              LastCreatedOnTheBasisDocumentType || "статус відсутній"
-            }`
-          );
-          return LastTransactionStatusGM === "Видача";
-        },
+        card7423LastTransactionStatusIsOk:
+          functions.card7423LastTransactionStatusIsOk, // functions. from functions.js
       },
       card1048: {
         card: "1048",
@@ -63,17 +51,14 @@ function getConfig() {
           return typeof card === "string" && !card.includes("7423");
         },
         needsBalanceSheet: false,
-        card7423LastTransactionStatusIsOk: (
-          rowNumber,
-          LastTransactionStatusGM,
-          LastCreatedOnTheBasisDocumentType
-        ) => {
+        card7423LastTransactionStatusIsOk: () => {
           return true;
         },
       },
     },
 
     log: {
+      // TODO try to move logs to functions.js
       ttnParams: (ttnNumber, ttnStatus, ttnStatusCode, rowNumber) =>
         `Row: ${rowNumber} TTN: ${ttnNumber} ${ttnStatus} TTN Status Code: ${ttnStatusCode}`,
       sheetNotFound: (sheetName) =>

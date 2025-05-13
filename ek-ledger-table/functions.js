@@ -177,5 +177,30 @@ function functions() {
 
       return true;
     },
+
+    card7423LastTransactionStatusIsOk: (
+      // TODO move card7423LastTransactionStatusIsOk to functions
+      rowNumber,
+      LastTransactionStatusGM,
+      LastCreatedOnTheBasisDocumentType
+    ) => {
+      if (
+        LastTransactionStatusGM === "Видача" &&
+        LastCreatedOnTheBasisDocumentType === "RedeliveryGM"
+      )
+        return true;
+      else {
+        Logger.log(
+          `Row: ${rowNumber} Перевір надходження грошового переказу. 
+          LastTransactionStatusGM: ${
+            LastTransactionStatusGM || "статус відсутній"
+          } 
+          LastCreatedOnTheBasisDocumentType: ${
+            LastCreatedOnTheBasisDocumentType || "статус відсутній"
+          }`
+        );
+        return false;
+      }
+    },
   };
 }
