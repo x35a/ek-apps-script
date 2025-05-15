@@ -1,4 +1,6 @@
 function getConfig() {
+  const functionsObj = functions();
+
   return {
     common: {
       email: "ros.g6w@gmail.com",
@@ -42,7 +44,7 @@ function getConfig() {
         },
         needsBalanceSheet: true,
         card7423LastTransactionStatusIsOk:
-          functions.card7423LastTransactionStatusIsOk, // functions. from functions.js
+          functionsObj.card7423LastTransactionStatusIsOk,
       },
       card1048: {
         card: "1048",
