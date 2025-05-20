@@ -1,3 +1,7 @@
+// TODO add findRzTtnNumber
+// TODO add getRzTTNData
+// TODO errors and exception handling
+
 function findRzTtnNumber(ttnNumber) {
   const apiUrl = 'https://rz-delivery-octopus.rozetka.ua';
   const {access_token, refresh_token} = rzLogin(apiUrl);

@@ -179,7 +179,6 @@ function functions() {
     },
 
     card7423LastTransactionStatusIsOk: (
-      // TODO move card7423LastTransactionStatusIsOk to functions
       rowNumber,
       LastTransactionStatusGM,
       LastCreatedOnTheBasisDocumentType

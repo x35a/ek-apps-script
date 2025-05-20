@@ -93,7 +93,7 @@ function processOrders(config) {
         continue;
       }
 
-      const ttnNumber = findNpTtnNumber(description);
+      const ttnNumber = findNpTtnNumber(description); // TODO must search for np and rz ttn numbers
 
       if (!ttnNumber) {
         Logger.log(log.npTtnNumberNotFound(rowNumber, description));
@@ -101,7 +101,7 @@ function processOrders(config) {
       }
 
       try {
-        const ttnData = getTTNData(ttnNumber);
+        const ttnData = getTTNData(ttnNumber); // TODO must return np and rz ttn data.
 
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
 
