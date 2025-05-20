@@ -1,4 +1,4 @@
-function process1048Orders() {
+function process1048OrdersTest() {
   let config = getConfig().createNew(getConfig().cardPattern.card1048);
   config = {
     ...config,
