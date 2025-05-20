@@ -1,0 +1,50 @@
+function findRzTtnNumber() {
+  const apiUrl = 'https://rz-delivery-octopus.rozetka.ua';
+  const {access_token, refresh_token} = rzLogin(apiUrl);
+  const {cost, last_status, last_status_name} = rzTrackId(apiUrl, '101860673958', access_token);
+  Logger.log(`${cost} ${last_status} ${last_status_name}`);
+}
+
+function rzLogin(apiUrl) {
+  const loginApiMethodUrl = `${apiUrl}/api/auth/login`;
+  const scriptProperties = PropertiesService.getScriptProperties();
+  const requestBody = {
+    "phone": scriptProperties.getProperty("RZ_DELIVERY_PHONE"),
+    "password": scriptProperties.getProperty("RZ_DELIVERY_PASS")
+  }
+  
+  const response = UrlFetchApp.fetch(loginApiMethodUrl, {
+          method: "POST",
+          contentType: "application/json",
+          payload: JSON.stringify(requestBody),
+          muteHttpExceptions: true,
+        });
+
+  const resultText = response.getContentText();
+  const resultObject = JSON.parse(resultText);
+  const access_token = resultObject.access_token;
+  const refresh_token = resultObject.refresh_token;
+
+  return {access_token, refresh_token};
+}
+
+function rzTrackId(apiUrl, ttnNumber, access_token) {
+  const trackIdMethodUrl = `${apiUrl}/api/track/${ttnNumber}`;
+  const response = UrlFetchApp.fetch(trackIdMethodUrl, {
+        method: "GET",
+        contentType: "application/json",
+        headers: {
+          'accept': 'application/json',
+          'Authorization': `Bearer ${access_token}`
+        },
+        muteHttpExceptions: true,
+      });
+
+  const resultText = response.getContentText();
+  const resultObject = JSON.parse(resultText);
+  const cost = resultObject.data.cost;
+  const last_status = resultObject.data.last_status;
+  const last_status_name = resultObject.data.last_status_name;
+
+  return {cost, last_status, last_status_name};
+}
