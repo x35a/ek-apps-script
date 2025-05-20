@@ -2,7 +2,13 @@
 // TODO add getRzTTNData
 // TODO errors and exception handling
 
-function findRzTtnNumber(ttnNumber) {
+function rzFindTTNNumber(description) {
+  const ttnRegex = /\b(10\d{10})\b/;
+  const match = description.match(ttnRegex);
+  return match ? match[1] : null;
+}
+
+function rzFetchTTNData(ttnNumber) {
   const apiUrl = 'https://rz-delivery-octopus.rozetka.ua';
   const {access_token, refresh_token} = rzLogin(apiUrl);
   const {cost, last_status, last_status_name} = rzTrackId(apiUrl, '101860673958', access_token);
