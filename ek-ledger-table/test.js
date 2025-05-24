@@ -14,7 +14,7 @@ function process1048OrdersTest() {
   processOrders(config);
 }
 
-// function process7423Orders() {
+// function process7423OrdersTest() {
 //   let config = getConfig().createNew(getConfig().cardPattern.card7423);
 //   config = {
 //     ...config,
