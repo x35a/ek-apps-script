@@ -173,10 +173,7 @@ function processOrders(config) {
         )
           continue;
 
-        // "9", "10", "11" np codes
-        // "60030" rz code
-        // TODO should i make a check as sep functions?
-        if (!["9", "10", "11", "60030"].includes(String(TTNStatusCode))) {
+        if (!npTTNIsReceived(TTNStatusCode) && !rzTTNIsReceived(TTNStatusCode)) {
           continue;
         }
 

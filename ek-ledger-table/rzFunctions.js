@@ -8,6 +8,12 @@ function rzFindTTNNumber(description) {
   return match ? match[1] : null;
 }
 
+function rzTTNIsReceived(TTNStatusCode) {
+  TTNStatusCode = String(TTNStatusCode);
+  const receivedStatuses = ["60030"];
+  return receivedStatuses.includes(TTNStatusCode);
+}
+
 function rzFetchTTNData(TTNNumber) {
   const apiUrl = 'https://rz-delivery-octopus.rozetka.ua';
   const {access_token, refresh_token} = rzLogin(apiUrl);

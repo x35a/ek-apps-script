@@ -1,3 +1,9 @@
+function npTTNIsReceived(TTNStatusCode) {
+  TTNStatusCode = String(TTNStatusCode);
+  const receivedStatuses = ["9", "10", "11"];
+  return receivedStatuses.includes(TTNStatusCode);
+}
+
 function npFetchTTNData(TTNNumber) {
   // api can return ttn data which is not belong to this np account.
 
