@@ -10,7 +10,6 @@ function processOrders(config) {
     loopTimeout,
     ordersSheet: ordersSheetConfig,
     balanceSheet: balanceSheetConfig,
-    log,
     needsBalanceSheet,
     cardValidator,
     card7423LastTransactionStatusIsOk,
