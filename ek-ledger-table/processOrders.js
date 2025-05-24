@@ -2,9 +2,7 @@ function processOrders(config) {
   const {
     getSheet,
     paymentAmountIsOk,
-    findNpTtnNumber, // TODO remove
     findTTNNumber,
-    getTTNData, // TODO remove
     getLogsAndSendEmail,
   } = functions();
 
@@ -95,11 +93,7 @@ function processOrders(config) {
         continue;
       }
 
-      // const ttnNumber = findNpTtnNumber(description); // TODO must search for np and rz ttn numbers
       const { TTNNumber, fetchTTNData } = findTTNNumber(description);
-      // console.log(ttnNumber);
-      // console.log(fetchTTNData);
-      // continue;
 
       if (!TTNNumber) {
         Logger.log(log.npTtnNumberNotFound(rowNumber, description));
@@ -111,7 +105,6 @@ function processOrders(config) {
       }
 
       try {
-        // const ttnData = getTTNData(ttnNumber); // TODO must return np and rz ttn data.
         const TTNData = fetchTTNData(TTNNumber);
 
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
@@ -121,23 +114,6 @@ function processOrders(config) {
           continue;
         }
 
-        // console.log(TTNData)
-        // continue;
-
-        // TODO common TTNData props -
-        // statusCode
-        // statusName
-        // afterpaymentAmount
-
-        // const {
-        //   statusCode: ttnStatusCode,
-        //   status: ttnStatus,
-        //   AfterpaymentOnGoodsCost,
-        //   LastAmountTransferGM,
-        //   LastTransactionStatusGM,
-        //   LastCreatedOnTheBasisDocumentType,
-        // } = TTNData;
-
         const {
           TTNStatusCode,
           TTNStatusName,
@@ -145,9 +121,6 @@ function processOrders(config) {
           npTTNLastTransactionStatusGM = null,
           npTTNLastCreatedOnTheBasisDocumentType = null,
         } = TTNData;
-
-        // console.log(TTNData)
-        // continue;
 
         Logger.log(
           log.ttnParams(TTNNumber, TTNStatusName, TTNStatusCode, rowNumber)
@@ -159,8 +132,6 @@ function processOrders(config) {
           );
           continue;
         }
-
-        // continue;
 
         if (
           !paymentAmountIsOk(
