@@ -2,6 +2,7 @@ function getConfig() {
   const functionsObj = functions();
 
   return {
+    // TODO how to get rid of common?
     common: {
       email: "ros.g6w@gmail.com",
       getSubjectOnSuccess: (scriptName) => {
@@ -38,7 +39,7 @@ function getConfig() {
     cardPattern: {
       card7423: {
         card: "7423",
-        scriptName: "process7423Orders",
+        scriptName: "process 7423 Orders",
         cardValidator: function (card) {
           return typeof card === "string" && card.includes("7423");
         },
@@ -48,7 +49,7 @@ function getConfig() {
       },
       card1048: {
         card: "1048",
-        scriptName: "process1048Orders",
+        scriptName: "process 1048 Orders",
         cardValidator: function (card) {
           return typeof card === "string" && !card.includes("7423");
         },
