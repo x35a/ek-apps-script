@@ -1,4 +1,4 @@
-function npFetchTTNData(ttn) { // TODO replace ttn to TTNNumber
+function npFetchTTNData(TTNNumber) {
   // api can return ttn data which is not belong to this np account.
 
   const API_URL = "https://api.novaposhta.ua/v2.0/json/";
@@ -11,7 +11,7 @@ function npFetchTTNData(ttn) { // TODO replace ttn to TTNNumber
     methodProperties: {
       Documents: [
         {
-          DocumentNumber: ttn,
+          DocumentNumber: TTNNumber,
           Phone: "380968945141",
         },
       ],
@@ -65,12 +65,11 @@ function npFetchTTNData(ttn) { // TODO replace ttn to TTNNumber
       resultObject.data[0].LastCreatedOnTheBasisDocumentType;
 
     return {
-      statusCode,
-      status,
-      AfterpaymentOnGoodsCost,
-      LastAmountTransferGM,
-      LastTransactionStatusGM,
-      LastCreatedOnTheBasisDocumentType,
+      TTNStatusCode: statusCode,
+      TTNStatusName: status,
+      TTNAfterpaymentAmount: AfterpaymentOnGoodsCost || LastAmountTransferGM,
+      npTTNLastTransactionStatusGM: LastTransactionStatusGM,
+      npTTNLastCreatedOnTheBasisDocumentType: LastCreatedOnTheBasisDocumentType,
     };
   } catch (error) {
     Logger.log(`Fetch Error: ${error.message}`);

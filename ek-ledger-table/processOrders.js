@@ -122,24 +122,36 @@ function processOrders(config) {
           continue;
         }
 
-        console.log(TTNData)
-        continue;
+        // console.log(TTNData)
+        // continue;
 
         // TODO common TTNData props -
         // statusCode
         // statusName
         // afterpaymentAmount
+
+        // const {
+        //   statusCode: ttnStatusCode,
+        //   status: ttnStatus,
+        //   AfterpaymentOnGoodsCost,
+        //   LastAmountTransferGM,
+        //   LastTransactionStatusGM,
+        //   LastCreatedOnTheBasisDocumentType,
+        // } = TTNData;
+        
         const {
-          statusCode: ttnStatusCode,
-          status: ttnStatus,
-          AfterpaymentOnGoodsCost,
-          LastAmountTransferGM,
-          LastTransactionStatusGM,
-          LastCreatedOnTheBasisDocumentType,
+          TTNStatusCode,
+          TTNStatusName,
+          TTNAfterpaymentAmount,
+          npTTNLastTransactionStatusGM = null,
+          npTTNLastCreatedOnTheBasisDocumentType = null,
         } = TTNData;
 
+        console.log(TTNData)
+        continue;
+        
         Logger.log(
-          log.ttnParams(TTNNumber, ttnStatus, ttnStatusCode, rowNumber)
+          log.ttnParams(TTNNumber, TTNStatusName, TTNStatusCode, rowNumber)
         );
 
         if (
