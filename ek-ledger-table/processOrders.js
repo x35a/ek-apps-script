@@ -7,7 +7,7 @@ function processOrders(config) {
     getTTNData, // TODO remove
     getLogsAndSendEmail,
   } = functions();
-  
+
   const {
     scriptName,
     email,
@@ -96,11 +96,10 @@ function processOrders(config) {
       }
 
       // const ttnNumber = findNpTtnNumber(description); // TODO must search for np and rz ttn numbers
-      const {TTNNumber, fetchTTNData} = findTTNNumber(description);
+      const { TTNNumber, fetchTTNData } = findTTNNumber(description);
       // console.log(ttnNumber);
       // console.log(fetchTTNData);
       // continue;
-
 
       if (!TTNNumber) {
         Logger.log(log.npTtnNumberNotFound(rowNumber, description));
@@ -138,7 +137,7 @@ function processOrders(config) {
         //   LastTransactionStatusGM,
         //   LastCreatedOnTheBasisDocumentType,
         // } = TTNData;
-        
+
         const {
           TTNStatusCode,
           TTNStatusName,
@@ -149,7 +148,7 @@ function processOrders(config) {
 
         // console.log(TTNData)
         // continue;
-        
+
         Logger.log(
           log.ttnParams(TTNNumber, TTNStatusName, TTNStatusCode, rowNumber)
         );
@@ -173,7 +172,10 @@ function processOrders(config) {
         )
           continue;
 
-        if (!npTTNIsReceived(TTNStatusCode) && !rzTTNIsReceived(TTNStatusCode)) {
+        if (
+          !npTTNIsReceived(TTNStatusCode) &&
+          !rzTTNIsReceived(TTNStatusCode)
+        ) {
           continue;
         }
 
