@@ -1,4 +1,5 @@
 // TODO errors and exception handling
+// TODO return null on error, look at npFetchTTNData
 
 function rzFindTTNNumber(description) {
   const ttnRegex = /\b(10\d{10})\b/;

@@ -20,6 +20,10 @@ function processOrders(config) {
     card7423LastTransactionStatusIsOk,
   } = config;
 
+  const noSheetUpdatesMessage = (sheetName) => `NO UPDATES REQUIRED IN '${sheetName}'`;
+  const sheetUpdateErrorMessage = (error, sheetName) => `[SHEET_UPDATE_ERROR] Error writing values to '${sheetName}': ${error}`;
+
+
   try {
     const ordersSheetName = ordersSheetConfig.name;
     const balanceSheetName = balanceSheetConfig.name;
@@ -89,18 +93,18 @@ function processOrders(config) {
       if (!cardValidator(cardValue)) continue;
 
       if (!description || typeof description !== "string") {
-        Logger.log(log.descriptionIsNotOk(rowNumber, description));
+        Logger.log(`[DESCRIPTION_IS_NOT_OK] Row: ${rowNumber} Description is empty or not a string: "${description}"`);
         continue;
       }
 
       const { TTNNumber, fetchTTNData } = findTTNNumber(description);
 
       if (!TTNNumber) {
-        Logger.log(log.npTtnNumberNotFound(rowNumber, description));
+        Logger.log(`[TTN_NUMBER_IS_NOT_FOUND] Row: ${rowNumber} Description: "${description}"`);
         continue;
       }
       if (!fetchTTNData) {
-        Logger.log(`fetchTTNData function is null`);
+        Logger.log(`[TTN_FETCH_FUNCTION_IS_NULL] Row: ${rowNumber} Fetch function: ${fetchTTNData}`);
         continue;
       }
 
@@ -110,7 +114,7 @@ function processOrders(config) {
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
 
         if (!TTNData) {
-          Logger.log(log.ttnDataIsNull(rowNumber, TTNNumber));
+          Logger.log(`[TTN_DATA_IS_NULL] Row: ${rowNumber} TTN: ${TTNNumber} Probably one of the Fetch functions have failed`);
           continue;
         }
 
@@ -122,14 +126,10 @@ function processOrders(config) {
           npTTNLastCreatedOnTheBasisDocumentType = null,
         } = TTNData;
 
-        Logger.log(
-          log.ttnParams(TTNNumber, TTNStatusName, TTNStatusCode, rowNumber)
-        );
+        Logger.log(`${TTNStatusName} Row: ${rowNumber} TTN: ${TTNNumber} TTN Status Code: ${TTNStatusCode}`);
 
         if (!TTNStatusCode) {
-          Logger.log(
-            log.statusCodeIsNotOk(TTNStatusCode, TTNNumber, rowNumber)
-          );
+          Logger.log(`[STATUS_CODE_IS_NOT_OK] TTNStatusCode: ${TTNStatusCode} Row: ${rowNumber} TTN: ${TTNNumber}`);
           continue;
         }
 
@@ -183,15 +183,14 @@ function processOrders(config) {
 
         updatesMadeInOrdersSheet = true; // Mark Orders Sheet for update
       } catch (error) {
-        Logger.log(log.onGetTTNDataError(error, rowNumber, TTNNumber));
+        Logger.log(`[TTN_DATA_FETCH_ERROR]: ${error} Row: ${rowNumber} TTN: ${TTNNumber}`);
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
       }
     }
 
+
     if (!updatesMadeInOrdersSheet) {
-      Logger.log(
-        log.noOrdersToUpdateFound(ordersSheetName, email, subjectOnSuccess)
-      );
+      Logger.log(noSheetUpdatesMessage(ordersSheetName));
       getLogsAndSendEmail(email, subjectOnSuccess);
       return;
     }
@@ -199,16 +198,14 @@ function processOrders(config) {
     // --- Write status updates back to Orders Sheet ---
     try {
       ordersSheetRangeToRead.setValues(ordersSheetValues);
-      Logger.log(log.onSheetUpdateSuccess(ordersSheetName));
+      Logger.log(`SUCCESSFULLY UPDATED STATUSES AND DATES IN '${ordersSheetName}'.`);
     } catch (error) {
-      Logger.log(log.onSheetUpdateError(error, ordersSheetName));
+      Logger.log(sheetUpdateErrorMessage(error, ordersSheetName));
     }
 
     if (needsBalanceSheet) {
       if (!rowsForBalanceSheet.length) {
-        Logger.log(
-          log.noOrdersToUpdateFound(balanceSheetName, email, subjectOnSuccess)
-        );
+        Logger.log(noSheetUpdatesMessage(balanceSheetName));
         getLogsAndSendEmail(email, subjectOnSuccess);
         return;
       }
@@ -226,17 +223,17 @@ function processOrders(config) {
 
         rowsForBalanceSheet.forEach((rowForBalanceSheet) =>
           Logger.log(
-            `${rowForBalanceSheet[0]} ${rowForBalanceSheet[2]} added to '${balanceSheetName}'`
+            `${rowForBalanceSheet[0]} ${rowForBalanceSheet[2]} ADDED TO '${balanceSheetName}'`
           )
         );
       } catch (error) {
-        Logger.log(log.onSheetUpdateError(error, balanceSheetName));
+        Logger.log(sheetUpdateErrorMessage(error, balanceSheetName));
       }
     }
 
     getLogsAndSendEmail(email, subjectOnSuccess);
   } catch (error) {
-    Logger.log(log.onScriptError(error, scriptName));
+    Logger.log(`❌ Загальна помилка: Скрипт ${scriptName} виконано з помилкою ${error}`);
     getLogsAndSendEmail(email, subjectOnError);
   }
 }

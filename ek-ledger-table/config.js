@@ -60,39 +60,10 @@ function getConfig() {
       },
     },
 
-    log: {
-      // TODO try to move logs to functions.js and processOrders.js
-      ttnParams: (ttnNumber, ttnStatus, ttnStatusCode, rowNumber) =>
-        `${ttnStatus} Row: ${rowNumber} TTN: ${ttnNumber} TTN Status Code: ${ttnStatusCode}`,
-      sheetNotFound: (sheetName) =>
-        `Error: Sheet with name "${sheetName}" not found.`,
-      isEmptySheet: (sheetName) =>
-        `Sheet: ${sheetName} No data rows to process.`,
-      descriptionIsNotOk: (rowNumber, description) =>
-        `Row: ${rowNumber} Description is empty or not a string: "${description}"`,
-      npTtnNumberNotFound: (rowNumber, description) =>
-        `Row: ${rowNumber} No NP TTN number (20...) found in description: "${description}"`,
-      statusCodeIsNotOk: (ttnStatusCode, ttnNumber, rowNumber) =>
-        `TTN: ${ttnNumber} Row: ${rowNumber} StatusCode null/undefined: ${ttnStatusCode}`,
-      noOrdersToUpdateFound: (sheetName) =>
-        `No values in '${sheetName}' needed update.`,
-      onGetTTNDataError: (error, rowNumber, ttnNumber) =>
-        `Row ${rowNumber}: Error calling getTTNData for TTN ${ttnNumber}: ${error}`,
-      onSheetUpdateSuccess: (sheetName) =>
-        `Successfully updated statuses and dates in '${sheetName}'.`,
-      onSheetUpdateError: (error, sheetName) =>
-        `Error writing values to '${sheetName}': ${error}`,
-      onScriptError: (error, scriptName) =>
-        `❌ Загальна помилка: Скрипт ${scriptName} виконано з помилкою ${error}`,
-      ttnDataIsNull: (rowNumber, ttnNumber) =>
-        `Row: ${rowNumber} Skip row due to null from getTTNData(${ttnNumber})`,
-    },
-
     createNew(cardPattern) {
       return {
         ...this.common,
-        ...cardPattern,
-        log: this.log,
+        ...cardPattern
       };
     },
   };
