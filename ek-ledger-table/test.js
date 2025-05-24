@@ -1,21 +1,23 @@
 function process1048OrdersTest() {
-  let config = getConfig().createNew(getConfig().cardPattern.card1048);
+  const { cardPattern, createNew } = processOrdersConfig();
+  let config = createNew(cardPattern.card1048);
   config = {
     ...config,
     ordersSheet: {
       ...config.ordersSheet,
-      name: "orderstest"
+      name: "orderstest",
     },
     balanceSheet: {
       ...config.balanceSheet,
-      name: "balancetest"
-    }
+      name: "balancetest",
+    },
   };
   processOrders(config);
 }
 
 // function process7423OrdersTest() {
-//   let config = getConfig().createNew(getConfig().cardPattern.card7423);
+//   const {cardPattern, createNew} = processOrdersConfig();
+//   let config = createNew(cardPattern.card7423);
 //   config = {
 //     ...config,
 //     ordersSheet: {
