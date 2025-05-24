@@ -1,10 +1,6 @@
 function processOrders(config) {
-  const {
-    getSheet,
-    paymentAmountIsOk,
-    findTTNNumber,
-    getLogsAndSendEmail,
-  } = functions();
+  const { getSheet, paymentAmountIsOk, findTTNNumber, getLogsAndSendEmail } =
+    functions();
 
   const {
     scriptName,
@@ -20,9 +16,10 @@ function processOrders(config) {
     card7423LastTransactionStatusIsOk,
   } = config;
 
-  const noSheetUpdatesMessage = (sheetName) => `NO UPDATES REQUIRED IN '${sheetName}'`;
-  const sheetUpdateErrorMessage = (error, sheetName) => `[SHEET_UPDATE_ERROR] Error writing values to '${sheetName}': ${error}`;
-
+  const noSheetUpdatesMessage = (sheetName) =>
+    `NO UPDATES REQUIRED IN '${sheetName}'`;
+  const sheetUpdateErrorMessage = (error, sheetName) =>
+    `[SHEET_UPDATE_ERROR] Error writing values to '${sheetName}': ${error}`;
 
   try {
     const ordersSheetName = ordersSheetConfig.name;
@@ -93,18 +90,24 @@ function processOrders(config) {
       if (!cardValidator(cardValue)) continue;
 
       if (!description || typeof description !== "string") {
-        Logger.log(`[DESCRIPTION_IS_NOT_OK] Row: ${rowNumber} Description is empty or not a string: "${description}"`);
+        Logger.log(
+          `[DESCRIPTION_IS_NOT_OK] Row: ${rowNumber} Description is empty or not a string: "${description}"`
+        );
         continue;
       }
 
       const { TTNNumber, fetchTTNData } = findTTNNumber(description);
 
       if (!TTNNumber) {
-        Logger.log(`[TTN_NUMBER_IS_NOT_FOUND] Row: ${rowNumber} Description: "${description}"`);
+        Logger.log(
+          `[TTN_NUMBER_IS_NOT_FOUND] Row: ${rowNumber} Description: "${description}"`
+        );
         continue;
       }
       if (!fetchTTNData) {
-        Logger.log(`[TTN_FETCH_FUNCTION_IS_NULL] Row: ${rowNumber} Fetch function: ${fetchTTNData}`);
+        Logger.log(
+          `[TTN_FETCH_FUNCTION_IS_NULL] Row: ${rowNumber} Fetch function: ${fetchTTNData}`
+        );
         continue;
       }
 
@@ -114,7 +117,9 @@ function processOrders(config) {
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
 
         if (!TTNData) {
-          Logger.log(`[TTN_DATA_IS_NULL] Row: ${rowNumber} TTN: ${TTNNumber} Probably one of the Fetch functions have failed`);
+          Logger.log(
+            `[TTN_DATA_IS_NULL] Row: ${rowNumber} TTN: ${TTNNumber} Probably one of the Fetch functions have failed`
+          );
           continue;
         }
 
@@ -126,10 +131,14 @@ function processOrders(config) {
           npTTNLastCreatedOnTheBasisDocumentType = null,
         } = TTNData;
 
-        Logger.log(`${TTNStatusName} Row: ${rowNumber} TTN: ${TTNNumber} TTN Status Code: ${TTNStatusCode}`);
+        Logger.log(
+          `${TTNStatusName} Row: ${rowNumber} TTN: ${TTNNumber} TTN Status Code: ${TTNStatusCode}`
+        );
 
         if (!TTNStatusCode) {
-          Logger.log(`[STATUS_CODE_IS_NOT_OK] TTNStatusCode: ${TTNStatusCode} Row: ${rowNumber} TTN: ${TTNNumber}`);
+          Logger.log(
+            `[STATUS_CODE_IS_NOT_OK] TTNStatusCode: ${TTNStatusCode} Row: ${rowNumber} TTN: ${TTNNumber}`
+          );
           continue;
         }
 
@@ -183,11 +192,12 @@ function processOrders(config) {
 
         updatesMadeInOrdersSheet = true; // Mark Orders Sheet for update
       } catch (error) {
-        Logger.log(`[TTN_DATA_FETCH_ERROR]: ${error} Row: ${rowNumber} TTN: ${TTNNumber}`);
+        Logger.log(
+          `[TTN_DATA_FETCH_ERROR]: ${error} Row: ${rowNumber} TTN: ${TTNNumber}`
+        );
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
       }
     }
-
 
     if (!updatesMadeInOrdersSheet) {
       Logger.log(noSheetUpdatesMessage(ordersSheetName));
@@ -198,7 +208,9 @@ function processOrders(config) {
     // --- Write status updates back to Orders Sheet ---
     try {
       ordersSheetRangeToRead.setValues(ordersSheetValues);
-      Logger.log(`SUCCESSFULLY UPDATED STATUSES AND DATES IN '${ordersSheetName}'.`);
+      Logger.log(
+        `SUCCESSFULLY UPDATED STATUSES AND DATES IN '${ordersSheetName}'.`
+      );
     } catch (error) {
       Logger.log(sheetUpdateErrorMessage(error, ordersSheetName));
     }
@@ -233,7 +245,9 @@ function processOrders(config) {
 
     getLogsAndSendEmail(email, subjectOnSuccess);
   } catch (error) {
-    Logger.log(`❌ Загальна помилка: Скрипт ${scriptName} виконано з помилкою ${error}`);
+    Logger.log(
+      `❌ Загальна помилка: Скрипт ${scriptName} виконано з помилкою ${error}`
+    );
     getLogsAndSendEmail(email, subjectOnError);
   }
 }

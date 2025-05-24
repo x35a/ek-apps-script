@@ -63,7 +63,7 @@ function getConfig() {
     createNew(cardPattern) {
       return {
         ...this.common,
-        ...cardPattern
+        ...cardPattern,
       };
     },
   };

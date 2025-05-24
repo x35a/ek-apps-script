@@ -6,7 +6,9 @@ function functions() {
           SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
 
         if (!sheet) {
-          Logger.log(`[SHEET_IS_NOT_FOUND] Sheet with name "${sheetName}" not found.`);
+          Logger.log(
+            `[SHEET_IS_NOT_FOUND] Sheet with name "${sheetName}" not found.`
+          );
           return;
         }
 
@@ -14,7 +16,9 @@ function functions() {
         const lastRow = sheet.getLastRow();
 
         if (lastRow < firstRowToConsider) {
-          Logger.log(`[SHEET_IS_EMPTY] Sheet: ${sheetName} No data rows to process.`);
+          Logger.log(
+            `[SHEET_IS_EMPTY] Sheet: ${sheetName} No data rows to process.`
+          );
           return;
         }
 
