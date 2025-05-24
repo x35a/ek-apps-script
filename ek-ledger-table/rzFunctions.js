@@ -13,10 +13,12 @@ function rzFetchTTNData(TTNNumber) {
   const {access_token, refresh_token} = rzLogin(apiUrl);
   const {cost, last_status, last_status_name} = rzTrackId(apiUrl, TTNNumber, access_token); // '101208868584'
   // Logger.log(`rz ${TTNNumber} ${cost} ${last_status} ${last_status_name}`);
+  // console.log(`cost type ${typeof cost}`);
+  // console.log(`last_status type ${typeof last_status}`);
   return {
-    TTNAfterpaymentAmount: cost,
-    TTNStatusCode: last_status,
-    TTNStatusName: last_status_name
+    TTNAfterpaymentAmount: cost, // type Number
+    TTNStatusCode: last_status, // type Number
+    TTNStatusName: last_status_name // type String
   };
 }
 

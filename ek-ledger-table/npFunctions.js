@@ -65,11 +65,11 @@ function npFetchTTNData(TTNNumber) {
       resultObject.data[0].LastCreatedOnTheBasisDocumentType;
 
     return {
-      TTNStatusCode: statusCode,
-      TTNStatusName: status,
-      TTNAfterpaymentAmount: AfterpaymentOnGoodsCost || LastAmountTransferGM,
-      npTTNLastTransactionStatusGM: LastTransactionStatusGM,
-      npTTNLastCreatedOnTheBasisDocumentType: LastCreatedOnTheBasisDocumentType,
+      TTNStatusCode: statusCode, // type String
+      TTNStatusName: status, // type String
+      TTNAfterpaymentAmount: AfterpaymentOnGoodsCost || LastAmountTransferGM, // type Number
+      npTTNLastTransactionStatusGM: LastTransactionStatusGM, // type String
+      npTTNLastCreatedOnTheBasisDocumentType: LastCreatedOnTheBasisDocumentType, // type String
     };
   } catch (error) {
     Logger.log(`Fetch Error: ${error.message}`);

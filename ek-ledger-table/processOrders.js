@@ -147,46 +147,44 @@ function processOrders(config) {
           npTTNLastCreatedOnTheBasisDocumentType = null,
         } = TTNData;
 
-        console.log(TTNData)
-        continue;
+        // console.log(TTNData)
+        // continue;
         
         Logger.log(
           log.ttnParams(TTNNumber, TTNStatusName, TTNStatusCode, rowNumber)
         );
 
-        if (
-          typeof ttnStatusCode !== "string" ||
-          ttnStatusCode === null ||
-          ttnStatusCode === undefined
-        ) {
+        if (!TTNStatusCode) {
           Logger.log(
-            log.statusCodeIsNotOk(ttnStatusCode, TTNNumber, rowNumber)
+            log.statusCodeIsNotOk(TTNStatusCode, TTNNumber, rowNumber)
           );
           continue;
         }
 
+        // continue;
+
         if (
           !paymentAmountIsOk(
             rowNumber,
-            AfterpaymentOnGoodsCost || LastAmountTransferGM,
+            TTNAfterpaymentAmount || npTTNLastTransactionStatusGM,
             priceValue,
             cardValue
           )
         )
           continue;
 
-        if (
-          ttnStatusCode !== "9" &&
-          ttnStatusCode !== "10" &&
-          ttnStatusCode !== "11"
-        )
+        // "9", "10", "11" np codes
+        // "60030" rz code
+        // TODO should i make a check as sep functions?
+        if (!["9", "10", "11", "60030"].includes(String(TTNStatusCode))) {
           continue;
+        }
 
         if (
           !card7423LastTransactionStatusIsOk(
             rowNumber,
-            LastTransactionStatusGM,
-            LastCreatedOnTheBasisDocumentType
+            npTTNLastTransactionStatusGM,
+            npTTNLastCreatedOnTheBasisDocumentType
           )
         )
           continue;
