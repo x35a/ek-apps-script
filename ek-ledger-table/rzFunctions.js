@@ -1,5 +1,3 @@
-// TODO add findRzTtnNumber
-// TODO add getRzTTNData
 // TODO errors and exception handling
 
 function rzFindTTNNumber(description) {

@@ -1,3 +1,9 @@
+function npFindTTNNumber(description) {
+  const ttnRegex = /\b(20\d{12})\b/;
+  const match = description.match(ttnRegex);
+  return match ? match[1] : null;
+}
+
 function npTTNIsReceived(TTNStatusCode) {
   TTNStatusCode = String(TTNStatusCode);
   const receivedStatuses = ["9", "10", "11"];

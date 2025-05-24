@@ -33,13 +33,23 @@ function functions() {
     },
 
     findTTNNumber (description) {
-      const npTTNRegex = /\b(20\d{12})\b/;
-      const rzTTNRegex = /\b(10\d{10})\b/;
-      const npTTNMatch = description.match(npTTNRegex);
-      const rzTTNMatch = description.match(rzTTNRegex);
-      const TTNNumber = npTTNMatch ? npTTNMatch[1] : rzTTNMatch ? rzTTNMatch[1] : null;
-      const fetchTTNData = npTTNMatch ? npFetchTTNData : rzTTNMatch ? rzFetchTTNData : null;
-      return {TTNNumber, fetchTTNData};
+      const npTTN = npFindTTNNumber(description);
+      if (npTTN) {
+        return {
+          TTNNumber: npTTN,
+          fetchTTNData: npFetchTTNData
+        };
+      }
+    
+      const rzTTN = rzFindTTNNumber(description);
+      if (rzTTN) {
+        return {
+          TTNNumber: rzTTN,
+          fetchTTNData: rzFetchTTNData
+        };
+      }
+    
+      return { TTNNumber: null, fetchTTNData: null };
     },
 
     getLogsAndSendEmail(email, subject) {
