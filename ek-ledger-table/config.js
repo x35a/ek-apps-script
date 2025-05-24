@@ -62,7 +62,7 @@ function getConfig() {
     log: {
       // TODO try to move logs to functions.js and processOrders.js
       ttnParams: (ttnNumber, ttnStatus, ttnStatusCode, rowNumber) =>
-        `Row: ${rowNumber} TTN: ${ttnNumber} ${ttnStatus} TTN Status Code: ${ttnStatusCode}`,
+        `${ttnStatus} Row: ${rowNumber} TTN: ${ttnNumber} TTN Status Code: ${ttnStatusCode}`,
       sheetNotFound: (sheetName) =>
         `Error: Sheet with name "${sheetName}" not found.`,
       isEmptySheet: (sheetName) =>
