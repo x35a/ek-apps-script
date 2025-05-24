@@ -96,13 +96,13 @@ function processOrders(config) {
       }
 
       // const ttnNumber = findNpTtnNumber(description); // TODO must search for np and rz ttn numbers
-      const {TTNNumber: ttnNumber, fetchTTNData} = findTTNNumber(description); // TODO replace ttnNumber to TTNNumber
+      const {TTNNumber, fetchTTNData} = findTTNNumber(description);
       // console.log(ttnNumber);
       // console.log(fetchTTNData);
       // continue;
 
 
-      if (!ttnNumber) {
+      if (!TTNNumber) {
         Logger.log(log.npTtnNumberNotFound(rowNumber, description));
         continue;
       }
@@ -113,16 +113,16 @@ function processOrders(config) {
 
       try {
         // const ttnData = getTTNData(ttnNumber); // TODO must return np and rz ttn data.
-        const ttnData = fetchTTNData(ttnNumber);
+        const TTNData = fetchTTNData(TTNNumber);
 
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
 
-        if (!ttnData) { // TODO replate ttnData to TTNData
-          Logger.log(log.ttnDataIsNull(rowNumber, ttnNumber));
+        if (!TTNData) {
+          Logger.log(log.ttnDataIsNull(rowNumber, TTNNumber));
           continue;
         }
 
-        console.log(ttnData)
+        console.log(TTNData)
         continue;
 
         // TODO common TTNData props -
@@ -136,10 +136,10 @@ function processOrders(config) {
           LastAmountTransferGM,
           LastTransactionStatusGM,
           LastCreatedOnTheBasisDocumentType,
-        } = ttnData;
+        } = TTNData;
 
         Logger.log(
-          log.ttnParams(ttnNumber, ttnStatus, ttnStatusCode, rowNumber)
+          log.ttnParams(TTNNumber, ttnStatus, ttnStatusCode, rowNumber)
         );
 
         if (
@@ -148,7 +148,7 @@ function processOrders(config) {
           ttnStatusCode === undefined
         ) {
           Logger.log(
-            log.statusCodeIsNotOk(ttnStatusCode, ttnNumber, rowNumber)
+            log.statusCodeIsNotOk(ttnStatusCode, TTNNumber, rowNumber)
           );
           continue;
         }
@@ -184,7 +184,7 @@ function processOrders(config) {
           rowsForBalanceSheet.push([
             priceValue, // Total (Column A in Balance)
             today, // <-- Тут все ще записується об'єкт Date для Balance Sheet
-            `auto_script ${ttnNumber}`, // Descriptions (Column C in Balance)
+            `auto_script ${TTNNumber}`, // Descriptions (Column C in Balance)
           ]);
         }
 
@@ -203,7 +203,7 @@ function processOrders(config) {
 
         updatesMadeInOrdersSheet = true; // Mark Orders Sheet for update
       } catch (error) {
-        Logger.log(log.onGetTTNDataError(error, rowNumber, ttnNumber));
+        Logger.log(log.onGetTTNDataError(error, rowNumber, TTNNumber));
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
       }
     }
