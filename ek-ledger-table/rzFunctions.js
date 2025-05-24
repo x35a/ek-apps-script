@@ -8,11 +8,12 @@ function rzFindTTNNumber(description) {
   return match ? match[1] : null;
 }
 
-function rzFetchTTNData(ttnNumber) {
+function rzFetchTTNData(TTNNumber) {
   const apiUrl = 'https://rz-delivery-octopus.rozetka.ua';
   const {access_token, refresh_token} = rzLogin(apiUrl);
-  const {cost, last_status, last_status_name} = rzTrackId(apiUrl, '101860673958', access_token);
-  Logger.log(`${cost} ${last_status} ${last_status_name}`);
+  const {cost, last_status, last_status_name} = rzTrackId(apiUrl, TTNNumber, access_token); // '101208868584'
+  // Logger.log(`rz ${TTNNumber} ${cost} ${last_status} ${last_status_name}`);
+  return {cost, last_status, last_status_name};
 }
 
 function rzLogin(apiUrl) {
@@ -31,7 +32,7 @@ function rzLogin(apiUrl) {
         });
 
   const responseCode = response.getResponseCode();
-  console.log(`rzLogin responseCode ${responseCode}`);
+  // console.log(`rzLogin responseCode ${responseCode}`);
   const resultText = response.getContentText();
   const resultObject = JSON.parse(resultText);
   const access_token = resultObject.access_token;
@@ -53,7 +54,7 @@ function rzTrackId(apiUrl, ttnNumber, access_token) {
       });
 
   const responseCode = response.getResponseCode();
-  console.log(`rzTrackId responseCode ${responseCode}`);
+  // console.log(`rzTrackId responseCode ${responseCode}`);
   const resultText = response.getContentText();
   const resultObject = JSON.parse(resultText);
   const cost = resultObject.data.cost;

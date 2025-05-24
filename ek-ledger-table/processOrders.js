@@ -2,10 +2,12 @@ function processOrders(config) {
   const {
     getSheet,
     paymentAmountIsOk,
-    findNpTtnNumber,
-    getTTNData,
+    findNpTtnNumber, // TODO remove
+    findTTNNumber,
+    getTTNData, // TODO remove
     getLogsAndSendEmail,
   } = functions();
+  
   const {
     scriptName,
     email,
@@ -93,23 +95,40 @@ function processOrders(config) {
         continue;
       }
 
-      const ttnNumber = findNpTtnNumber(description); // TODO must search for np and rz ttn numbers
+      // const ttnNumber = findNpTtnNumber(description); // TODO must search for np and rz ttn numbers
+      const {TTNNumber: ttnNumber, fetchTTNData} = findTTNNumber(description); // TODO replace ttnNumber to TTNNumber
+      // console.log(ttnNumber);
+      // console.log(fetchTTNData);
+      // continue;
+
 
       if (!ttnNumber) {
         Logger.log(log.npTtnNumberNotFound(rowNumber, description));
         continue;
       }
+      if (!fetchTTNData) {
+        Logger.log(`fetchTTNData function is null`);
+        continue;
+      }
 
       try {
-        const ttnData = getTTNData(ttnNumber); // TODO must return np and rz ttn data.
+        // const ttnData = getTTNData(ttnNumber); // TODO must return np and rz ttn data.
+        const ttnData = fetchTTNData(ttnNumber);
 
         if (loopTimeout > 0) Utilities.sleep(loopTimeout);
 
-        if (!ttnData) {
+        if (!ttnData) { // TODO replate ttnData to TTNData
           Logger.log(log.ttnDataIsNull(rowNumber, ttnNumber));
           continue;
         }
 
+        console.log(ttnData)
+        continue;
+
+        // TODO common TTNData props -
+        // statusCode
+        // statusName
+        // afterpaymentAmount
         const {
           statusCode: ttnStatusCode,
           status: ttnStatus,

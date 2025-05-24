@@ -25,10 +25,21 @@ function functions() {
       }
     },
 
+    // TODO remove findNpTtnNumber later
     findNpTtnNumber(description) {
       const ttnRegex = /\b(20\d{12})\b/;
       const match = description.match(ttnRegex);
       return match ? match[1] : null;
+    },
+
+    findTTNNumber (description) {
+      const npTTNRegex = /\b(20\d{12})\b/;
+      const rzTTNRegex = /\b(10\d{10})\b/;
+      const npTTNMatch = description.match(npTTNRegex);
+      const rzTTNMatch = description.match(rzTTNRegex);
+      const TTNNumber = npTTNMatch ? npTTNMatch[1] : rzTTNMatch ? rzTTNMatch[1] : null;
+      const fetchTTNData = npTTNMatch ? npFetchTTNData : rzTTNMatch ? rzFetchTTNData : null;
+      return {TTNNumber, fetchTTNData};
     },
 
     getLogsAndSendEmail(email, subject) {
@@ -37,6 +48,7 @@ function functions() {
       commonLib.sendEmail(email, subject, logMessage);
     },
 
+    // TODO remove getTTNData later
     getTTNData(ttn) {
       // api can return ttn data which is not belong to this np account.
 
