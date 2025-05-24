@@ -5,8 +5,6 @@ function processOrders(config) {
   const {
     scriptName,
     email,
-    getSubjectOnSuccess,
-    getSubjectOnError,
     loopTimeout,
     ordersSheet: ordersSheetConfig,
     balanceSheet: balanceSheetConfig,
@@ -23,8 +21,8 @@ function processOrders(config) {
   try {
     const ordersSheetName = ordersSheetConfig.name;
     const balanceSheetName = balanceSheetConfig.name;
-    const subjectOnSuccess = getSubjectOnSuccess(scriptName);
-    const subjectOnError = getSubjectOnError(scriptName);
+    const emailSubjectOnSuccess = `✅ Скрипт ${scriptName} виконано успішно`;
+    const emailSubjectOnError = `❌ Помилка у скрипті ${scriptName}`;
 
     const {
       sheet: ordersSheet,
@@ -38,7 +36,7 @@ function processOrders(config) {
     } = getSheet(balanceSheetName, config);
 
     if (!ordersSheet || !balanceSheet) {
-      getLogsAndSendEmail(email, subjectOnError);
+      getLogsAndSendEmail(email, emailSubjectOnError);
       return;
     }
 
@@ -200,7 +198,7 @@ function processOrders(config) {
 
     if (!updatesMadeInOrdersSheet) {
       Logger.log(noSheetUpdatesMessage(ordersSheetName));
-      getLogsAndSendEmail(email, subjectOnSuccess);
+      getLogsAndSendEmail(email, emailSubjectOnSuccess);
       return;
     }
 
@@ -217,7 +215,7 @@ function processOrders(config) {
     if (needsBalanceSheet) {
       if (!rowsForBalanceSheet.length) {
         Logger.log(noSheetUpdatesMessage(balanceSheetName));
-        getLogsAndSendEmail(email, subjectOnSuccess);
+        getLogsAndSendEmail(email, emailSubjectOnSuccess);
         return;
       }
 
@@ -242,11 +240,11 @@ function processOrders(config) {
       }
     }
 
-    getLogsAndSendEmail(email, subjectOnSuccess);
+    getLogsAndSendEmail(email, emailSubjectOnSuccess);
   } catch (error) {
     Logger.log(
       `❌ Загальна помилка: Скрипт ${scriptName} виконано з помилкою ${error}`
     );
-    getLogsAndSendEmail(email, subjectOnError);
+    getLogsAndSendEmail(email, emailSubjectOnError);
   }
 }

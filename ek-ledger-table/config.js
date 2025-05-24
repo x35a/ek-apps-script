@@ -5,12 +5,8 @@ function getConfig() {
     // TODO how to get rid of common?
     common: {
       email: "ros.g6w@gmail.com",
-      getSubjectOnSuccess: (scriptName) => {
-        return `✅ Скрипт ${scriptName} виконано успішно`;
-      },
-      getSubjectOnError: (scriptName) => {
-        return `❌ Помилка у скрипті ${scriptName}`;
-      },
+      firstDataRow: 2, // Skip header row
+      loopTimeout: 1000, // Delay between API calls in ms
 
       ordersSheet: {
         name: "orders",
@@ -31,9 +27,6 @@ function getConfig() {
           description: 3, // Column C
         },
       },
-
-      firstDataRow: 2, // Skip header row
-      loopTimeout: 1000, // Delay between API calls in ms
     },
 
     cardPattern: {
