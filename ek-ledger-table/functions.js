@@ -56,7 +56,7 @@ function functions() {
     },
 
     paymentAmountIsOk(rowNumber, ttnAmount, sheetPriceValue, cardValue) {
-      // Special cases for empty ttnAmount
+      // on prepay
       if (
         !ttnAmount &&
         (cardValue.toLowerCase().includes("wfp") ||
@@ -64,6 +64,19 @@ function functions() {
           cardValue.toLowerCase().includes("промоплата"))
       ) {
         return true;
+      }
+
+      // if afterpayment is set but it's prepay
+      if (
+        ttnAmount &&
+        (cardValue.toLowerCase().includes("wfp") ||
+          cardValue.toLowerCase().includes("prepay") ||
+          cardValue.toLowerCase().includes("промоплата"))
+      ) {
+        Logger.log(
+          `Row: ${rowNumber} В таблиці пріпей, але в ттн стоїть післяплата. Якщо пріпей був - прибери післяплату в ттн. TTN Amount: ${ttnAmount} Sheet Price Value: ${sheetPriceValue}`
+        );
+        return false;
       }
 
       // Зберігаємо оригінальні значення для логування
