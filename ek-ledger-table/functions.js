@@ -77,7 +77,7 @@ function functions() {
       // Перевірка на збіг значень (без пробілів)
       if (str !== priceStr) {
         Logger.log(
-          `Row: ${rowNumber} Можлива помилка в сумі оплати: значення не збігаються (ttnAmount: "${originalAmount}", sheetPriceValue: "${originalPriceValue}")`
+          `Row: ${rowNumber} Можлива помилка в сумі оплати: значення не збігаються TTN Amount: ${originalAmount} Sheet Price Value: ${originalPriceValue}`
         );
         return false;
       }
@@ -87,7 +87,7 @@ function functions() {
 
       if (digits.length === 0) {
         Logger.log(
-          `Row: ${rowNumber} Можлива помилка в сумі оплати: сума порожня або не містить цифр (ttnAmount: "${originalAmount}")`
+          `Row: ${rowNumber} Можлива помилка в сумі оплати: сума порожня або не містить цифр TTN Amount: ${originalAmount} Sheet Price Value: ${originalPriceValue}`
         );
         return false;
       }
@@ -98,7 +98,7 @@ function functions() {
 
       if (digits.length < 4) {
         Logger.log(
-          `Row: ${rowNumber} Можлива помилка в сумі оплати ttnAmount: ${originalAmount}`
+          `Row: ${rowNumber} Можлива помилка в сумі оплати TTN Amount: ${originalAmount} Sheet Price Value: ${originalPriceValue}`
         );
         return false;
       }
@@ -106,7 +106,7 @@ function functions() {
       // digits.length === 4
       if (parseInt(digits[0], 10) < 3) {
         Logger.log(
-          `Row: ${rowNumber} Можлива помилка в сумі оплати ttnAmount: ${originalAmount}`
+          `Row: ${rowNumber} Можлива помилка в сумі оплати TTN Amount: ${originalAmount} Sheet Price Value: ${originalPriceValue}`
         );
         return false;
       }
