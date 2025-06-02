@@ -6,10 +6,6 @@ function process1048Orders() {
     cardValidator: function (card) {
       return typeof card === "string" && !card.includes("7423");
     },
-    needsBalanceSheet: false,
-    card7423LastTransactionStatusIsOk: () => {
-      return true;
-    },
   };
   processOrders(config);
 }
@@ -33,13 +29,6 @@ function findLongStorageOrders() {
   config = {
     ...config,
     scriptName: "Find Long Storage Orders",
-    cardValidator: function (card) {
-      return true;
-    },
-    needsBalanceSheet: false,
-    card7423LastTransactionStatusIsOk: () => {
-      return true;
-    },
     findLongStorageOrders: true,
   };
   processOrders(config);

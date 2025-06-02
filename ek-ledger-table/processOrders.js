@@ -83,7 +83,7 @@ function processOrders(config) {
       )
         continue;
 
-      if (!cardValidator(cardValue)) continue;
+      if (cardValidator && !cardValidator(cardValue)) continue;
 
       if (!description || typeof description !== "string") {
         Logger.log(
@@ -170,6 +170,7 @@ function processOrders(config) {
         }
 
         if (
+          card7423LastTransactionStatusIsOk &&
           !card7423LastTransactionStatusIsOk(
             rowNumber,
             npTTNLastTransactionStatusGM,

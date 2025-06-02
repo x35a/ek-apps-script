@@ -1,5 +1,6 @@
 function processOrdersConfig() {
   return {
+    scriptName: 'Default Script Name',
     email: "ros.g6w@gmail.com",
     firstDataRow: 2, // Skip header row
     loopTimeout: 1000, // Delay between API calls in ms
@@ -23,11 +24,6 @@ function processOrdersConfig() {
         description: 3, // Column C
       },
     },
-
-    scriptName: null,
-    cardValidator: null,
-    needsBalanceSheet: null,
-    card7423LastTransactionStatusIsOk: null,
 
     ttnStatus: {
       inProgress: "in progress",

@@ -11,12 +11,8 @@ function process1048OrdersTest() {
       name: "balancetest",
     },
     scriptName: "process 1048 Orders test",
-    cardValidator: function (card) {
+    cardValidator: (card) => {
       return typeof card === "string" && !card.includes("7423");
-    },
-    needsBalanceSheet: false,
-    card7423LastTransactionStatusIsOk: () => {
-      return true;
     },
   };
   processOrders(config);
@@ -35,7 +31,7 @@ function process7423OrdersTest() {
       name: "balancetest",
     },
     scriptName: "process 7423 Orders test",
-    cardValidator: function (card) {
+    cardValidator: (card) => {
       return typeof card === "string" && card.includes("7423");
     },
     needsBalanceSheet: true,
@@ -57,13 +53,6 @@ function findLongStorageOrdersTest() {
       name: "balancetest",
     },
     scriptName: "Find Long Storage Orders test",
-    cardValidator: function (card) {
-      return true;
-    },
-    needsBalanceSheet: false,
-    card7423LastTransactionStatusIsOk: () => {
-      return true;
-    },
     findLongStorageOrders: true,
   };
   processOrders(config);
