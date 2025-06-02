@@ -75,6 +75,7 @@ function npFetchTTNData(TTNNumber) {
       resultObject.data[0].LastTransactionStatusGM;
     const LastCreatedOnTheBasisDocumentType =
       resultObject.data[0].LastCreatedOnTheBasisDocumentType;
+    const ActualDeliveryDate = resultObject.data[0].ActualDeliveryDate;
 
     return {
       TTNStatusCode: statusCode, // type String
@@ -82,6 +83,7 @@ function npFetchTTNData(TTNNumber) {
       TTNAfterpaymentAmount: AfterpaymentOnGoodsCost || LastAmountTransferGM, // type Number
       npTTNLastTransactionStatusGM: LastTransactionStatusGM, // type String
       npTTNLastCreatedOnTheBasisDocumentType: LastCreatedOnTheBasisDocumentType, // type String
+      TTNActualDeliveryDate: ActualDeliveryDate, // type String
     };
   } catch (error) {
     Logger.log(`Fetch Error: ${error.message}`);

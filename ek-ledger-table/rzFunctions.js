@@ -16,7 +16,7 @@ function rzTTNIsReceived(TTNStatusCode) {
 function rzFetchTTNData(TTNNumber) {
   const apiUrl = "https://rz-delivery-octopus.rozetka.ua";
   const { access_token, refresh_token } = rzLogin(apiUrl);
-  const { cost, last_status, last_status_name } = rzTrackId(
+  const { cost, last_status, last_status_name, delivery_date } = rzTrackId(
     apiUrl,
     TTNNumber,
     access_token
@@ -28,6 +28,7 @@ function rzFetchTTNData(TTNNumber) {
     TTNAfterpaymentAmount: cost, // type Number
     TTNStatusCode: last_status, // type Number
     TTNStatusName: last_status_name, // type String
+    TTNActualDeliveryDate: delivery_date, // type String
   };
 }
 
@@ -75,6 +76,7 @@ function rzTrackId(apiUrl, ttnNumber, access_token) {
   const cost = resultObject.data.cost;
   const last_status = resultObject.data.last_status;
   const last_status_name = resultObject.data.last_status_name;
+  const delivery_date = resultObject.data.delivery_date;
 
-  return { cost, last_status, last_status_name };
+  return { cost, last_status, last_status_name, delivery_date };
 }

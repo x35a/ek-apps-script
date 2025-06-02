@@ -146,3 +146,20 @@ function card7423LastTransactionStatusIsOk(
     return false;
   }
 }
+
+function countDaysSinceTTNDeliveryDate(deliveryDateStr) {
+  // Видаляємо час з рядка, залишаємо тільки дату
+  const datePart = deliveryDateStr.split(' ')[0];
+  
+  // Парсимо дату
+  const deliveryDate = new Date(datePart);
+  
+  // Отримуємо поточну дату
+  const currentDate = new Date();
+  
+  // Рахуємо кількість днів між датами
+  const diffTime = Math.abs(currentDate - deliveryDate);
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  
+  return diffDays;
+}

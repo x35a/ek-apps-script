@@ -9,6 +9,7 @@ function processOrders(config) {
     needsBalanceSheet,
     cardValidator,
     card7423LastTransactionStatusIsOk,
+    findLongStorageOrders,
   } = config;
 
   const noSheetUpdatesMessage = (sheetName) =>
@@ -115,6 +116,20 @@ function processOrders(config) {
           Logger.log(
             `[TTN_DATA_IS_NULL] Row: ${rowNumber} TTN: ${TTNNumber} Probably one of the Fetch functions have failed`
           );
+          continue;
+        }
+
+        if (findLongStorageOrders) {
+          if (!TTNData.TTNActualDeliveryDate) continue;
+
+          const daysSinceDelivery = countDaysSinceTTNDeliveryDate(
+            TTNData.TTNActualDeliveryDate
+          );
+          if (daysSinceDelivery > 3) {
+            Logger.log(
+              `${daysSinceDelivery} days since delivery Row: ${rowNumber} TTN: ${TTNNumber}`
+            );
+          }
           continue;
         }
 

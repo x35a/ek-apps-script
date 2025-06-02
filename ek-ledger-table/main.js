@@ -27,3 +27,20 @@ function process7423OrdersTest() {
   };
   processOrders(config);
 }
+
+function findLongStorageOrders() {
+  let config = processOrdersConfig();
+  config = {
+    ...config,
+    scriptName: "Find Long Storage Orders",
+    cardValidator: function (card) {
+      return true;
+    },
+    needsBalanceSheet: false,
+    card7423LastTransactionStatusIsOk: () => {
+      return true;
+    },
+    findLongStorageOrders: true,
+  };
+  processOrders(config);
+}
