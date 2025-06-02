@@ -28,5 +28,11 @@ function processOrdersConfig() {
     cardValidator: null,
     needsBalanceSheet: null,
     card7423LastTransactionStatusIsOk: null,
+
+    ttnStatus: {
+      inProgress: "in progress",
+      shipped: "shipped",
+      done: "done",
+    },
   };
 }

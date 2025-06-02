@@ -1,6 +1,7 @@
 function processOrders(config) {
   const {
     scriptName,
+    ttnStatus,
     email,
     loopTimeout,
     ordersSheet: ordersSheetConfig,
@@ -77,7 +78,7 @@ function processOrders(config) {
       if (
         !currentStatus ||
         typeof currentStatus !== "string" ||
-        currentStatus.toLowerCase() !== "shipped" // TODO move status to config
+        currentStatus.toLowerCase() !== ttnStatus.shipped
       )
         continue;
 
@@ -172,7 +173,7 @@ function processOrders(config) {
         }
 
         // Update Status in Orders Sheet values array
-        ordersSheetValues[i][ordersSheetStatusColIndex] = "done"; // TODO move status to config
+        ordersSheetValues[i][ordersSheetStatusColIndex] = ttnStatus.done;
 
         // === ЗАСТОСОВУЄМО ФОРМАТУВАННЯ ДАТИ В РЯДОК ДЛЯ Orders Sheet ===
         const todayFormattedString = Utilities.formatDate(
