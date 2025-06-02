@@ -1,7 +1,4 @@
 function processOrders(config) {
-  const { getSheet, paymentAmountIsOk, findTTNNumber, getLogsAndSendEmail } =
-    functions();
-
   const {
     scriptName,
     email,

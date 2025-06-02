@@ -15,7 +15,6 @@ function process1048OrdersTest() {
 }
 
 function process7423OrdersTest() {
-  const commonFunctions = functions(); // TODO get rid of functions object
   let config = processOrdersConfig();
   config = {
     ...config,
@@ -24,8 +23,7 @@ function process7423OrdersTest() {
       return typeof card === "string" && card.includes("7423");
     },
     needsBalanceSheet: true,
-    card7423LastTransactionStatusIsOk:
-      commonFunctions.card7423LastTransactionStatusIsOk,
+    card7423LastTransactionStatusIsOk: card7423LastTransactionStatusIsOk,
   };
   processOrders(config);
 }
