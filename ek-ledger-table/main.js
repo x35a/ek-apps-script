@@ -1,4 +1,4 @@
-function process1048OrdersTest() {
+function process1048Orders() {
   let config = processOrdersConfig();
   config = {
     ...config,
@@ -14,7 +14,7 @@ function process1048OrdersTest() {
   processOrders(config);
 }
 
-function process7423OrdersTest() {
+function process7423Orders() {
   let config = processOrdersConfig();
   config = {
     ...config,
