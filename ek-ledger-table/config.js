@@ -1,7 +1,5 @@
 function processOrdersConfig() {
-  const commonFunctions = functions();
-
-  const base = {
+  return {
     email: "ros.g6w@gmail.com",
     firstDataRow: 2, // Skip header row
     loopTimeout: 1000, // Delay between API calls in ms
@@ -25,38 +23,10 @@ function processOrdersConfig() {
         description: 3, // Column C
       },
     },
-  };
 
-  const cardPattern = {
-    card7423: {
-      card: "7423",
-      scriptName: "process 7423 Orders",
-      cardValidator: function (card) {
-        return typeof card === "string" && card.includes("7423");
-      },
-      needsBalanceSheet: true,
-      card7423LastTransactionStatusIsOk:
-        commonFunctions.card7423LastTransactionStatusIsOk,
-    },
-    card1048: {
-      card: "1048",
-      scriptName: "process 1048 Orders",
-      cardValidator: function (card) {
-        return typeof card === "string" && !card.includes("7423");
-      },
-      needsBalanceSheet: false,
-      card7423LastTransactionStatusIsOk: () => {
-        return true;
-      },
-    },
+    scriptName: null,
+    cardValidator: null,
+    needsBalanceSheet: null,
+    card7423LastTransactionStatusIsOk: null,
   };
-
-  const createNew = (cardPattern) => {
-    return {
-      ...base,
-      ...cardPattern,
-    };
-  };
-
-  return { cardPattern, createNew };
 }
