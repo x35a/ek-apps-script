@@ -12,7 +12,18 @@ function npTTNIsReceived(TTNStatusCode) {
 
 function npTTNIsShipped(TTNStatusCode) {
   TTNStatusCode = String(TTNStatusCode);
-  const shippedStatuses = ["4", "41", "5", "6", "7", "8", "12", "101", "104", "112"];
+  const shippedStatuses = [
+    "4",
+    "41",
+    "5",
+    "6",
+    "7",
+    "8",
+    "12",
+    "101",
+    "104",
+    "112",
+  ];
   return shippedStatuses.includes(TTNStatusCode);
 }
 
