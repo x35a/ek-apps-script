@@ -156,6 +156,16 @@ function processOrders(config) {
           continue;
         }
 
+        // keep it before paymentAmountIsOk function
+        // reason: np privat person ttn has no payment amount data before it's shipped therefore it can't pass paymentAmountIsOk check
+        if (
+          processInProgressOrders &&
+          !npTTNIsShipped(TTNStatusCode) &&
+          !rzTTNIsShipped(rzTTNDepartureDate)
+        ) {
+          continue;
+        }
+
         if (
           !paymentAmountIsOk(
             rowNumber,
@@ -170,14 +180,6 @@ function processOrders(config) {
           processShippedOrders &&
           !npTTNIsReceived(TTNStatusCode) &&
           !rzTTNIsReceived(TTNStatusCode)
-        ) {
-          continue;
-        }
-
-        if (
-          processInProgressOrders &&
-          !npTTNIsShipped(TTNStatusCode) &&
-          !rzTTNIsShipped(rzTTNDepartureDate)
         ) {
           continue;
         }
@@ -220,7 +222,9 @@ function processOrders(config) {
 
         if (processInProgressOrders) {
           ordersSheetValues[i][ordersSheetStatusColIndex] = orderStatus.shipped;
-          Logger.log(`Status updated: "in progress" to "shipped" Row: ${rowNumber} TTN: ${TTNNumber}`);
+          Logger.log(
+            `Status updated: "in progress" to "shipped" Row: ${rowNumber} TTN: ${TTNNumber}`
+          );
           updatesMadeInOrdersSheet = true; // Mark Orders Sheet for update
         }
       } catch (error) {
