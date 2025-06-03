@@ -220,6 +220,7 @@ function processOrders(config) {
 
         if (processInProgressOrders) {
           ordersSheetValues[i][ordersSheetStatusColIndex] = orderStatus.shipped;
+          Logger.log(`Status updated: "in progress" to "shipped" Row: ${rowNumber} TTN: ${TTNNumber}`);
           updatesMadeInOrdersSheet = true; // Mark Orders Sheet for update
         }
       } catch (error) {
