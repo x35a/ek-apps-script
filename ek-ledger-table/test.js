@@ -15,6 +15,7 @@ function process1048OrdersTest() {
       return typeof card === "string" && !card.includes("7423");
     },
     processShippedOrders: true,
+    targetOrderStatus: config.orderStatus.shipped,
   };
   processOrders(config);
 }
@@ -38,6 +39,7 @@ function process7423OrdersTest() {
     needsBalanceSheet: true,
     card7423LastTransactionStatusIsOk: card7423LastTransactionStatusIsOk,
     processShippedOrders: true,
+    targetOrderStatus: config.orderStatus.shipped,
   };
   processOrders(config);
 }
@@ -56,6 +58,7 @@ function processInProgressOrdersTest() {
     },
     scriptName: "Process In Progress Orders test",
     processInProgressOrders: true,
+    targetOrderStatus: config.orderStatus.inProgress,
   };
   processOrders(config);
 }
@@ -74,6 +77,7 @@ function findLongStorageOrdersTest() {
     },
     scriptName: "Find Long Storage Orders test",
     findLongStorageOrders: true,
+    targetOrderStatus: config.orderStatus.shipped,
   };
   processOrders(config);
 }

@@ -12,6 +12,7 @@ function processOrders(config) {
     findLongStorageOrders,
     processShippedOrders,
     processInProgressOrders,
+    targetOrderStatus,
   } = config;
 
   const noSheetUpdatesMessage = (sheetName) =>
@@ -81,8 +82,7 @@ function processOrders(config) {
       if (
         !currentOrderStatus ||
         typeof currentOrderStatus !== "string" ||
-        currentOrderStatus !== orderStatus.shipped ||
-        currentOrderStatus !== orderStatus.inProgress
+        currentOrderStatus !== targetOrderStatus
       )
         continue;
 
