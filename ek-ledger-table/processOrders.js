@@ -161,7 +161,7 @@ function processOrders(config) {
         if (
           processInProgressOrders &&
           !npTTNIsShipped(TTNStatusCode) &&
-          !rzTTNIsShipped(rzTTNDepartureDate)
+          !rzTTNIsShipped(rzTTNDepartureDate, rowNumber, TTNNumber)
         ) {
           continue;
         }

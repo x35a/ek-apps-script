@@ -13,19 +13,18 @@ function rzTTNIsReceived(TTNStatusCode) {
   return receivedStatuses.includes(TTNStatusCode);
 }
 
-function rzTTNIsShipped(rzTTNDepartureDate) {
-  Logger.log(`rzTTNDepartureDate ${rzTTNDepartureDate}`);
+function rzTTNIsShipped(rzTTNDepartureDate, rowNumber, TTNNumber) {
+  Logger.log(
+    `rzTTNDepartureDate ${rzTTNDepartureDate} Row: ${rowNumber} TTN: ${TTNNumber}`
+  ); // TODO debug purpose, remove later
   return !!rzTTNDepartureDate;
 }
 
 function rzFetchTTNData(TTNNumber) {
   const apiUrl = "https://rz-delivery-octopus.rozetka.ua";
   const { access_token, refresh_token } = rzLogin(apiUrl);
-  const { cost, last_status, last_status_name, delivery_date, departure_date } = rzTrackId(
-    apiUrl,
-    TTNNumber,
-    access_token
-  ); // '101208868584'
+  const { cost, last_status, last_status_name, delivery_date, departure_date } =
+    rzTrackId(apiUrl, TTNNumber, access_token); // '101208868584'
   // Logger.log(`rz ${TTNNumber} ${cost} ${last_status} ${last_status_name}`);
   // console.log(`cost type ${typeof cost}`);
   // console.log(`last_status type ${typeof last_status}`);
