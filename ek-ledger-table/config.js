@@ -1,6 +1,6 @@
 function processOrdersConfig() {
   return {
-    scriptName: 'Default Script Name',
+    scriptName: "Default Script Name",
     email: "ros.g6w@gmail.com",
     firstDataRow: 2, // Skip header row
     loopTimeout: 1000, // Delay between API calls in ms
@@ -25,7 +25,7 @@ function processOrdersConfig() {
       },
     },
 
-    ttnStatus: {
+    orderStatus: {
       inProgress: "in progress",
       shipped: "shipped",
       done: "done",

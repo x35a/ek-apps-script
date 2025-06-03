@@ -10,10 +10,11 @@ function process1048OrdersTest() {
       ...config.balanceSheet,
       name: "balancetest",
     },
-    scriptName: "process 1048 Orders test",
+    scriptName: "Process 1048 Orders test",
     cardValidator: (card) => {
       return typeof card === "string" && !card.includes("7423");
     },
+    processShippedOrders: true,
   };
   processOrders(config);
 }
@@ -30,12 +31,31 @@ function process7423OrdersTest() {
       ...config.balanceSheet,
       name: "balancetest",
     },
-    scriptName: "process 7423 Orders test",
+    scriptName: "Process 7423 Orders test",
     cardValidator: (card) => {
       return typeof card === "string" && card.includes("7423");
     },
     needsBalanceSheet: true,
     card7423LastTransactionStatusIsOk: card7423LastTransactionStatusIsOk,
+    processShippedOrders: true,
+  };
+  processOrders(config);
+}
+
+function processInProgressOrdersTest() {
+  let config = processOrdersConfig();
+  config = {
+    ...config,
+    ordersSheet: {
+      ...config.ordersSheet,
+      name: "orderstest",
+    },
+    balanceSheet: {
+      ...config.balanceSheet,
+      name: "balancetest",
+    },
+    scriptName: "Process In Progress Orders test",
+    processInProgressOrders: true,
   };
   processOrders(config);
 }

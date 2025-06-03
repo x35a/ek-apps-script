@@ -10,6 +10,13 @@ function npTTNIsReceived(TTNStatusCode) {
   return receivedStatuses.includes(TTNStatusCode);
 }
 
+function npTTNIsShipped(TTNStatusCode, npTTNClientBarcode) {
+  TTNStatusCode = String(TTNStatusCode);
+  const receivedStatuses = ["5"];
+  Logger.log(`npTTNClientBarcode: ${npTTNClientBarcode} TTNStatusCode ${TTNStatusCode}`);
+  return npTTNClientBarcode || receivedStatuses.includes(TTNStatusCode);
+}
+
 function npFetchTTNData(TTNNumber) {
   // api can return ttn data which is not belong to this np account.
 
@@ -76,6 +83,7 @@ function npFetchTTNData(TTNNumber) {
     const LastCreatedOnTheBasisDocumentType =
       resultObject.data[0].LastCreatedOnTheBasisDocumentType;
     const ActualDeliveryDate = resultObject.data[0].ActualDeliveryDate;
+    const ClientBarcode = resultObject.data[0].ClientBarcode;
 
     return {
       TTNStatusCode: statusCode, // type String
@@ -84,6 +92,7 @@ function npFetchTTNData(TTNNumber) {
       npTTNLastTransactionStatusGM: LastTransactionStatusGM, // type String
       npTTNLastCreatedOnTheBasisDocumentType: LastCreatedOnTheBasisDocumentType, // type String
       TTNActualDeliveryDate: ActualDeliveryDate, // type String
+      npTTNClientBarcode: ClientBarcode, // type String
     };
   } catch (error) {
     Logger.log(`Fetch Error: ${error.message}`);

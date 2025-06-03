@@ -1,7 +1,7 @@
 function processOrders(config) {
   const {
     scriptName,
-    ttnStatus,
+    orderStatus,
     email,
     loopTimeout,
     ordersSheet: ordersSheetConfig,
@@ -10,6 +10,8 @@ function processOrders(config) {
     cardValidator,
     card7423LastTransactionStatusIsOk,
     findLongStorageOrders,
+    processShippedOrders,
+    processInProgressOrders,
   } = config;
 
   const noSheetUpdatesMessage = (sheetName) =>
@@ -69,7 +71,7 @@ function processOrders(config) {
     // Iterate over the rows read from Orders Sheet
     for (let i = 0; i < ordersSheetValues.length; i++) {
       const row = ordersSheetValues[i];
-      const currentStatus = row[ordersSheetStatusColIndex];
+      const currentOrderStatus = row[ordersSheetStatusColIndex];
       const description = row[ordersSheetDescriptionColIndex];
       const cardValue = row[ordersSheetCardColIndex];
       const priceValue = row[ordersSheetPriceColIndex];
@@ -77,9 +79,10 @@ function processOrders(config) {
       // const cardString = String(cardValue);
 
       if (
-        !currentStatus ||
-        typeof currentStatus !== "string" ||
-        currentStatus.toLowerCase() !== ttnStatus.shipped
+        !currentOrderStatus ||
+        typeof currentOrderStatus !== "string" ||
+        currentOrderStatus !== orderStatus.shipped ||
+        currentOrderStatus !== orderStatus.inProgress
       )
         continue;
 
@@ -139,6 +142,8 @@ function processOrders(config) {
           TTNAfterpaymentAmount,
           npTTNLastTransactionStatusGM = null,
           npTTNLastCreatedOnTheBasisDocumentType = null,
+          npTTNClientBarcode = null,
+          rzTTNDepartureDate = null,
         } = TTNData;
 
         Logger.log(
@@ -163,8 +168,17 @@ function processOrders(config) {
           continue;
 
         if (
+          processShippedOrders &&
           !npTTNIsReceived(TTNStatusCode) &&
           !rzTTNIsReceived(TTNStatusCode)
+        ) {
+          continue;
+        }
+
+        if (
+          processInProgressOrders &&
+          !npTTNIsShipped(TTNStatusCode, npTTNClientBarcode) &&
+          !rzTTNIsShipped(rzTTNDepartureDate)
         ) {
           continue;
         }
@@ -189,19 +203,26 @@ function processOrders(config) {
         }
 
         // Update Status in Orders Sheet values array
-        ordersSheetValues[i][ordersSheetStatusColIndex] = ttnStatus.done;
+        if (processShippedOrders) {
+          ordersSheetValues[i][ordersSheetStatusColIndex] = orderStatus.done;
 
-        // === ЗАСТОСОВУЄМО ФОРМАТУВАННЯ ДАТИ В РЯДОК ДЛЯ Orders Sheet ===
-        const todayFormattedString = Utilities.formatDate(
-          today,
-          spreadsheetTimeZone,
-          "dd/MM/yyyy"
-        ); // Форматуємо дату
-        ordersSheetValues[i][ordersSheetStatusUpdatedDateColIndex] =
-          todayFormattedString; // Записуємо рядок
-        // =============================================================
+          // === ЗАСТОСОВУЄМО ФОРМАТУВАННЯ ДАТИ В РЯДОК ДЛЯ Orders Sheet ===
+          const todayFormattedString = Utilities.formatDate(
+            today,
+            spreadsheetTimeZone,
+            "dd/MM/yyyy"
+          ); // Форматуємо дату
+          ordersSheetValues[i][ordersSheetStatusUpdatedDateColIndex] =
+            todayFormattedString; // Записуємо рядок
+          // =============================================================
 
-        updatesMadeInOrdersSheet = true; // Mark Orders Sheet for update
+          updatesMadeInOrdersSheet = true; // Mark Orders Sheet for update
+        }
+
+        if (processInProgressOrders) {
+          ordersSheetValues[i][ordersSheetStatusColIndex] = orderStatus.shipped;
+          updatesMadeInOrdersSheet = true; // Mark Orders Sheet for update
+        }
       } catch (error) {
         Logger.log(
           `[TTN_DATA_FETCH_ERROR]: ${error} Row: ${rowNumber} TTN: ${TTNNumber}`
