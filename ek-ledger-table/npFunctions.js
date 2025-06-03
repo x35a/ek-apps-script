@@ -10,11 +10,10 @@ function npTTNIsReceived(TTNStatusCode) {
   return receivedStatuses.includes(TTNStatusCode);
 }
 
-function npTTNIsShipped(TTNStatusCode, npTTNClientBarcode) {
+function npTTNIsShipped(TTNStatusCode) {
   TTNStatusCode = String(TTNStatusCode);
-  const receivedStatuses = ["5"];
-  Logger.log(`npTTNClientBarcode: ${npTTNClientBarcode} TTNStatusCode ${TTNStatusCode}`);
-  return npTTNClientBarcode || receivedStatuses.includes(TTNStatusCode);
+  const shippedStatuses = ["4", "41", "5", "6", "7", "8", "12", "101", "104", "112"];
+  return shippedStatuses.includes(TTNStatusCode);
 }
 
 function npFetchTTNData(TTNNumber) {
@@ -83,7 +82,6 @@ function npFetchTTNData(TTNNumber) {
     const LastCreatedOnTheBasisDocumentType =
       resultObject.data[0].LastCreatedOnTheBasisDocumentType;
     const ActualDeliveryDate = resultObject.data[0].ActualDeliveryDate;
-    const ClientBarcode = resultObject.data[0].ClientBarcode;
 
     return {
       TTNStatusCode: statusCode, // type String
@@ -92,7 +90,6 @@ function npFetchTTNData(TTNNumber) {
       npTTNLastTransactionStatusGM: LastTransactionStatusGM, // type String
       npTTNLastCreatedOnTheBasisDocumentType: LastCreatedOnTheBasisDocumentType, // type String
       TTNActualDeliveryDate: ActualDeliveryDate, // type String
-      npTTNClientBarcode: ClientBarcode, // type String
     };
   } catch (error) {
     Logger.log(`Fetch Error: ${error.message}`);

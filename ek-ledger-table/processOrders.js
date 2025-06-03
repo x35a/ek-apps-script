@@ -142,7 +142,6 @@ function processOrders(config) {
           TTNAfterpaymentAmount,
           npTTNLastTransactionStatusGM = null,
           npTTNLastCreatedOnTheBasisDocumentType = null,
-          npTTNClientBarcode = null,
           rzTTNDepartureDate = null,
         } = TTNData;
 
@@ -177,7 +176,7 @@ function processOrders(config) {
 
         if (
           processInProgressOrders &&
-          !npTTNIsShipped(TTNStatusCode, npTTNClientBarcode) &&
+          !npTTNIsShipped(TTNStatusCode) &&
           !rzTTNIsShipped(rzTTNDepartureDate)
         ) {
           continue;
