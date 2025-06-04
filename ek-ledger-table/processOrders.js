@@ -23,7 +23,7 @@ function processOrders(config) {
   try {
     const ordersSheetName = ordersSheetConfig.name;
     const balanceSheetName = balanceSheetConfig.name;
-    const emailSubjectOnSuccess = `✅ Скрипт ${scriptName} виконано успішно`;
+    const emailSubjectOnSuccess = `✅ ${scriptName} виконано успішно`;
     const emailSubjectOnError = `❌ Помилка у скрипті ${scriptName}`;
 
     const {
