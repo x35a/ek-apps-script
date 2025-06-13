@@ -146,7 +146,7 @@ function processOrders(config) {
         } = TTNData;
 
         Logger.log(
-          `${TTNStatusName} Row: ${rowNumber} TTN: ${TTNNumber} TTN Status Code: ${TTNStatusCode}`
+          `${TTNStatusName} - Row: ${rowNumber} - TTN: ${TTNNumber} - TTN Status Code: ${TTNStatusCode} - Card: ${cardValue}`
         );
 
         if (!TTNStatusCode) {
