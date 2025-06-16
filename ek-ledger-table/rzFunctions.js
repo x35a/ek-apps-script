@@ -13,10 +13,7 @@ function rzTTNIsReceived(TTNStatusCode) {
   return receivedStatuses.includes(TTNStatusCode);
 }
 
-function rzTTNIsShipped(rzTTNDepartureDate, rowNumber, TTNNumber) {
-  Logger.log(
-    `rzTTNDepartureDate ${rzTTNDepartureDate} Row: ${rowNumber} TTN: ${TTNNumber}`
-  ); // TODO debug purpose, remove later
+function rzTTNIsShipped(rzTTNDepartureDate) {
   return !!rzTTNDepartureDate;
 }
 

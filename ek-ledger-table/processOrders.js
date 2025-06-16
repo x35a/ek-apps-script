@@ -145,6 +145,18 @@ function processOrders(config) {
           rzTTNDepartureDate = null,
         } = TTNData;
 
+        // keep it before paymentAmountIsOk function
+        // reason: np privat person ttn has no payment amount data before it's shipped therefore it can't pass paymentAmountIsOk check
+        // keep it before row log
+        // reason: print only shipped orders with inprogress status
+        if (
+          processInProgressOrders &&
+          !npTTNIsShipped(TTNStatusCode) &&
+          !rzTTNIsShipped(rzTTNDepartureDate)
+        ) {
+          continue;
+        }
+
         Logger.log(
           `${TTNStatusName} - Row: ${rowNumber} - TTN: ${TTNNumber} - TTN Status Code: ${TTNStatusCode} - Card: ${cardValue}`
         );
@@ -153,16 +165,6 @@ function processOrders(config) {
           Logger.log(
             `[STATUS_CODE_IS_NOT_OK] TTNStatusCode: ${TTNStatusCode} Row: ${rowNumber} TTN: ${TTNNumber}`
           );
-          continue;
-        }
-
-        // keep it before paymentAmountIsOk function
-        // reason: np privat person ttn has no payment amount data before it's shipped therefore it can't pass paymentAmountIsOk check
-        if (
-          processInProgressOrders &&
-          !npTTNIsShipped(TTNStatusCode) &&
-          !rzTTNIsShipped(rzTTNDepartureDate, rowNumber, TTNNumber)
-        ) {
           continue;
         }
 
