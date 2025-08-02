@@ -128,7 +128,7 @@ function processOrders(config) {
           const daysSinceDelivery = countDaysSinceTTNDeliveryDate(
             TTNData.TTNActualDeliveryDate
           );
-          if (daysSinceDelivery > 3) {
+          if (daysSinceDelivery > 2) {
             Logger.log(
               `${daysSinceDelivery} days since delivery Row: ${rowNumber} TTN: ${TTNNumber}`
             );
