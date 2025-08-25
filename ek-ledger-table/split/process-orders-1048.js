@@ -1,6 +1,10 @@
 function processOrders1048() {
   const config = {
     scriptName: "Process Orders 1048",
+    targetStatus: "shipped",
+    targetCard: (card) => {
+      return !card.includes("7423");
+    },
 
     ordersSheet: {
       name: "orderstest",
@@ -67,5 +71,32 @@ function processOrders1048() {
   // TODO try catch
   const ordersSheetValues = ordersSheetRange.getValues();
 
-  Logger.log(ordersSheetValues);
+  const today = new Date();
+  const spreadsheetTimeZone =
+    SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(); // TODO try catch
+
+  let updatesMadeInOrdersSheet = false;
+
+  for (let i = 0; i < ordersSheetValues.length; i++) {
+    const row = ordersSheetValues[i];
+    const rowNumber = i + config.ordersSheet.firstRowToConsider.number; // Actual row number in Orders Sheet
+    const currentOrderStatus = row[config.ordersSheet.col.status.index];
+    const description = row[config.ordersSheet.col.description.index];
+    const cardValue = row[config.ordersSheet.col.card.index];
+    const priceValue = row[config.ordersSheet.col.price.index];
+
+    if (!currentOrderStatus || currentOrderStatus !== config.targetStatus)
+      continue;
+
+    if (!config.targetCard(cardValue)) continue;
+
+    if (!description || typeof description !== "string") {
+      Logger.log(
+        `Description is empty or not a string: "${description}" [WARNING] Row: ${rowNumber}`
+      );
+      continue;
+    }
+
+    console.log(row);
+  }
 }
