@@ -170,6 +170,10 @@ function processOrders1048() {
     ordersSheetValues[i][getIndex(ordersSheet.col.statusUpdatedDate)] =
       todayFormattedString;
 
+    Logger.log(
+      `Update -- Col "status": ${orderCompleteStatus} -- Col "status updated date": ${todayFormattedString} -- Row ${rowNumber}`
+    );
+
     updatesMadeInOrdersSheet = true; // Mark Orders Sheet for update
   }
 
@@ -185,13 +189,11 @@ function processOrders1048() {
     // TODO catch doesn't work on data format errors. If format error - try block compliets but won't update the table.
     // Info SUCCESSFULLY UPDATED STATUSES AND DATES IN 'orderstest'.
     // Error The data you entered in cell H871 violates the data validation rules set on this cell. Please enter one of the following values: in progress, shipped, done, skip.
-
-    Logger.log(
-      `SUCCESSFULLY UPDATED STATUSES AND DATES IN '${ordersSheet.name}'.`
-    );
   } catch (error) {
     Logger.log(sheetUpdateErrorMessage(error, ordersSheet.name));
   }
 
   // getLogsAndSendEmail(email, emailSubjectOnSuccess);
+
+  // TODO send emails on error or warning
 }
