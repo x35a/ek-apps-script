@@ -1,12 +1,7 @@
 function processOrders1048() {
-  const noSheetUpdatesMessage = (sheetName) =>
-    `NO UPDATES REQUIRED IN '${sheetName}'`;
-  const sheetUpdateErrorMessage = (error, sheetName) =>
-    `[SHEET_UPDATE_ERROR] Error writing values to '${sheetName}': ${error}`;
-  const emailSubjectOnSuccess = `✅ ${scriptName} виконано успішно`;
-  const emailSubjectOnError = `❌ Помилка у скрипті ${scriptName}`;
-
   const config = {
+    scriptName: "Process 1048 Orders",
+
     ordersSheet: {
       name: "orderstest",
       firstRowToConsider: 2,
@@ -28,6 +23,13 @@ function processOrders1048() {
       },
     },
   };
+
+  const noSheetUpdatesMessage = (sheetName) =>
+    `NO UPDATES REQUIRED IN '${sheetName}'`;
+  const sheetUpdateErrorMessage = (error, sheetName) =>
+    `[SHEET_UPDATE_ERROR] Error writing values to '${sheetName}': ${error}`;
+  const emailSubjectOnSuccess = `✅ ${config.scriptName} виконано успішно`;
+  const emailSubjectOnError = `❌ Помилка у скрипті ${config.scriptName}`;
 
   const {
     sheet: ordersSheet,
