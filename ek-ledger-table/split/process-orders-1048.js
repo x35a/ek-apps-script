@@ -4,22 +4,31 @@ function processOrders1048() {
 
     ordersSheet: {
       name: "orderstest",
-      firstRowToConsider: 2,
-      col: {
-        description: 1, // Column A
-        price: 2, // Column B
-        card: 7, // Column G
-        status: 8, // Column H
-        statusUpdatedDate: 11, // Column K
+      firstRowToConsider: {
+        number: 2,
+        index: 1,
       },
-    },
-    balanceSheet: {
-      name: "balancetest",
-      firstRowToConsider: 2,
       col: {
-        total: 1, // Column A
-        date: 2, // Column B
-        description: 3, // Column C
+        description: {
+          number: 1, // Column A
+          index: 0,
+        },
+        price: {
+          number: 2, // Column B
+          index: 1,
+        },
+        card: {
+          number: 7, // Column G
+          index: 6,
+        },
+        status: {
+          number: 8, // Column H
+          index: 7,
+        },
+        statusUpdatedDate: {
+          number: 11, // Column K
+          index: 10,
+        },
       },
     },
   };
@@ -31,33 +40,32 @@ function processOrders1048() {
   const emailSubjectOnSuccess = `✅ ${config.scriptName} виконано успішно`; // TODO conside to move somewhere
   const emailSubjectOnError = `❌ ${config.scriptName} не виконано`; // TODO conside to move somewhere
 
-  const ordersInfo = getSheet12345(
-    config.ordersSheet.name,
-    config.ordersSheet.firstRowToConsider
-  );
-  const balanceInfo = getSheet12345(
-    config.balanceSheet.name,
-    config.balanceSheet.firstRowToConsider
-  );
+  const ordersSheetClass = getSheet12345(config.ordersSheet.name); // https://developers.google.com/apps-script/reference/spreadsheet/sheet#getLastRow()
 
-  if (!ordersInfo || !balanceInfo) {
+  if (!ordersSheetClass) {
     getLogsAndSendEmail(email, emailSubjectOnError);
     return;
   }
 
-  const {
-    sheet: ordersSheet,
-    firstRowToConsider: ordersSheetFirstRowToConsider,
-    lastRow: ordersSheetLastRow,
-  } = ordersInfo;
-  const {
-    sheet: balanceSheet,
-    firstRowToConsider: balanceSheetFirstRowToConsider,
-    lastRow: balanceSheetLastRow,
-  } = balanceInfo;
+  const ordersSheetLastRow = getSheetLastRow(ordersSheetClass); // { number: 3, index: 2 }
 
-  const ordersSheetColIndex = getSheetColIndexes(config.ordersSheet.col);
-  const balanceSheetColIndex = getSheetColIndexes(config.balanceSheet.col);
-  Logger.log(ordersSheetColIndex);
-  Logger.log(balanceSheetColIndex);
+  if (!ordersSheetLastRow) {
+    getLogsAndSendEmail(email, emailSubjectOnError);
+    return;
+  }
+
+  // TODO try catch
+  const ordersSheetRange = ordersSheetClass.getRange(
+    config.ordersSheet.firstRowToConsider.number,
+    config.ordersSheet.col.description.number,
+    ordersSheetLastRow.number -
+      config.ordersSheet.firstRowToConsider.number +
+      1,
+    11 // Read 11 columns (A through K)
+  );
+
+  // TODO try catch
+  const ordersSheetValues = ordersSheetRange.getValues();
+
+  Logger.log(ordersSheetValues);
 }
