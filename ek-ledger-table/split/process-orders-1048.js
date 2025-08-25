@@ -1,4 +1,6 @@
 function processOrders1048() {
+  const email = "ros.g6w@gmail.com"; // TODO move to creds
+
   const config = {
     scriptName: "Process Orders 1048",
     targetStatus: "shipped",
@@ -145,22 +147,92 @@ function processOrders1048() {
       rzTTNDepartureDate = null,
     } = TTNData;
 
+    Logger.log(
+      `${TTNStatusName} -- TTN: ${TTNNumber} -- TTN Status Code: ${TTNStatusCode} -- Card: ${cardValue} -- Row: ${rowNumber}`
+    );
+
+    // What if order status is 'shipped' but the order was not actually shipped or TTN status is diff to shipped or received.
     // keep it before paymentAmountIsOk function
     // reason: np privat person ttn has no payment amount data before it's shipped therefore it can't pass paymentAmountIsOk check
     // keep it before row log
     // reason: print only shipped orders with inprogress status
     if (
-      processInProgressOrders &&
       !npTTNIsShipped(TTNStatusCode) &&
-      !rzTTNIsShipped(rzTTNDepartureDate)
+      !rzTTNIsShipped(rzTTNDepartureDate) &&
+      !npTTNIsReceived(TTNStatusCode) &&
+      !rzTTNIsReceived(TTNStatusCode)
     ) {
+      console.log(11);
+      Logger.log(
+        `Order status is 'shipped' but TTN status is not 'shiiped'. [WARNING] ${TTNStatusName} TTN Status Code: ${TTNStatusCode} TTN: ${TTNNumber} Row: ${rowNumber}`
+      );
       continue;
     }
 
-    Logger.log(
-      `${TTNStatusName} -- TTN: ${TTNNumber} -- TTN Status Code: ${TTNStatusCode} -- Card: ${cardValue} -- Row: ${rowNumber}`
-    );
+    if (
+      !paymentAmountIsOk(
+        rowNumber,
+        TTNAfterpaymentAmount || npTTNLastTransactionStatusGM,
+        priceValue,
+        cardValue
+      )
+    ) {
+      console.log(22);
+      continue;
+    }
 
-    // console.log(row);
+    if (!npTTNIsReceived(TTNStatusCode) && !rzTTNIsReceived(TTNStatusCode)) {
+      console.log(33);
+      continue;
+    }
+
+    console.log(1);
+
+    // Update Status in Orders Sheet values array
+    ordersSheetValues[i][config.ordersSheet.col.status.index] = "done";
+
+    console.log(2);
+
+    // === ЗАСТОСОВУЄМО ФОРМАТУВАННЯ ДАТИ В РЯДОК ДЛЯ Orders Sheet ===
+    const todayFormattedString = Utilities.formatDate(
+      today,
+      spreadsheetTimeZone,
+      "dd/MM/yyyy"
+    ); // Форматуємо дату
+    ordersSheetValues[i][config.ordersSheet.col.statusUpdatedDate.index] =
+      todayFormattedString; // Записуємо рядок
+    // =============================================================
+
+    console.log(3);
+
+    updatesMadeInOrdersSheet = true; // Mark Orders Sheet for update
+
+    console.log(4);
+
+    console.log(ordersSheetValues[i]);
   }
+
+  if (!updatesMadeInOrdersSheet) {
+    Logger.log(noSheetUpdatesMessage(config.ordersSheet.name));
+    getLogsAndSendEmail(email, emailSubjectOnSuccess);
+    console.log(5);
+    return;
+  }
+
+  // --- Write status updates back to Orders Sheet ---
+  try {
+    ordersSheetRange.setValues(ordersSheetValues);
+    // TODO catch doesn't work on data format errors. If format error - try block compliets but won't update the table.
+    // Info SUCCESSFULLY UPDATED STATUSES AND DATES IN 'orderstest'.
+    // Error The data you entered in cell H871 violates the data validation rules set on this cell. Please enter one of the following values: in progress, shipped, done, skip.
+
+    Logger.log(
+      `SUCCESSFULLY UPDATED STATUSES AND DATES IN '${config.ordersSheet.name}'.`
+    );
+    console.log(6);
+  } catch (error) {
+    Logger.log(sheetUpdateErrorMessage(error, config.ordersSheet.name));
+  }
+
+  // getLogsAndSendEmail(email, emailSubjectOnSuccess);
 }
