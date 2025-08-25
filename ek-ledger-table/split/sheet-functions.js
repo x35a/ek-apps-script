@@ -11,7 +11,7 @@ function getSheet12345(sheetName, firstRowToConsider) {
     const lastRow = sheet.getLastRow();
 
     if (lastRow < firstRowToConsider) {
-      Logger.log(`${sheetName} is empty or no data rows to process [WARNING]`);
+      Logger.log(`${sheetName} is empty or no data rows to process [ERROR]`);
       return;
     }
 

@@ -1,6 +1,6 @@
 function processOrders1048() {
   const config = {
-    scriptName: "Process 1048 Orders",
+    scriptName: "Process Orders 1048",
 
     ordersSheet: {
       name: "orderstest",
@@ -25,31 +25,34 @@ function processOrders1048() {
   };
 
   const noSheetUpdatesMessage = (sheetName) =>
-    `NO UPDATES REQUIRED IN '${sheetName}'`;
+    `NO UPDATES REQUIRED IN '${sheetName}'`; // TODO conside to move somewhere
   const sheetUpdateErrorMessage = (error, sheetName) =>
-    `[SHEET_UPDATE_ERROR] Error writing values to '${sheetName}': ${error}`;
-  const emailSubjectOnSuccess = `✅ ${config.scriptName} виконано успішно`;
-  const emailSubjectOnError = `❌ Помилка у скрипті ${config.scriptName}`;
+    `[SHEET_UPDATE_ERROR] Error writing values to '${sheetName}': ${error}`; // TODO conside to move somewhere
+  const emailSubjectOnSuccess = `✅ ${config.scriptName} виконано успішно`; // TODO conside to move somewhere
+  const emailSubjectOnError = `❌ ${config.scriptName} не виконано`; // TODO conside to move somewhere
+
+  const ordersInfo = getSheet12345(
+    config.ordersSheet.name,
+    config.ordersSheet.firstRowToConsider
+  );
+  const balanceInfo = getSheet12345(
+    config.balanceSheet.name,
+    config.balanceSheet.firstRowToConsider
+  );
+
+  if (!ordersInfo || !balanceInfo) {
+    getLogsAndSendEmail(email, emailSubjectOnError);
+    return;
+  }
 
   const {
     sheet: ordersSheet,
     firstRowToConsider: ordersSheetFirstRowToConsider,
     lastRow: ordersSheetLastRow,
-  } = getSheet12345(
-    config.ordersSheet.name,
-    config.ordersSheet.firstRowToConsider
-  );
+  } = ordersInfo;
   const {
     sheet: balanceSheet,
     firstRowToConsider: balanceSheetFirstRowToConsider,
     lastRow: balanceSheetLastRow,
-  } = getSheet12345(
-    config.balanceSheet.name,
-    config.balanceSheet.firstRowToConsider
-  );
-
-  if (!ordersSheet || !balanceSheet) {
-    getLogsAndSendEmail(email, emailSubjectOnError);
-    return;
-  }
+  } = balanceInfo;
 }
