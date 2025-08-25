@@ -5,6 +5,7 @@ function processOrders1048() {
     targetCard: (card) => {
       return !card.includes("7423");
     },
+    loopTimeout: 1000, // Delay between API calls in ms
 
     ordersSheet: {
       name: "orderstest",
@@ -92,11 +93,49 @@ function processOrders1048() {
 
     if (!description || typeof description !== "string") {
       Logger.log(
-        `Description is empty or not a string: "${description}" [WARNING] Row: ${rowNumber}`
+        `Cell description is empty or not a string: "${description}" [WARNING] Row: ${rowNumber}`
       );
       continue;
     }
 
-    console.log(row);
+    const { TTNNumber, fetchTTNData } = findTTNNumber(description);
+
+    if (!TTNNumber) {
+      Logger.log(
+        `TTN number is not found. Cell description: "${description}" [WARNING] Row: ${rowNumber}`
+      );
+      continue;
+    }
+
+    if (!fetchTTNData) {
+      Logger.log(
+        `TTN FETCH function is null. Fetch function: ${fetchTTNData} [WARNING] Row: ${rowNumber}`
+      );
+      continue;
+    }
+
+    let TTNData;
+
+    // TODO config.loopTimeout replace to loopTimeout
+    // TODO all config.{smth} replace to variable
+    try {
+      TTNData = fetchTTNData(TTNNumber);
+      if (config.loopTimeout > 0) Utilities.sleep(config.loopTimeout);
+    } catch (error) {
+      Logger.log(
+        `TTN fetch has faild. ${error} [ERROR] TTN: ${TTNNumber} Row: ${rowNumber}`
+      );
+      if (config.loopTimeout > 0) Utilities.sleep(config.loopTimeout);
+      continue;
+    }
+
+    if (!TTNData) {
+      Logger.log(
+        `TTN data is null. Probably one of the Fetch functions have failed. [WARNING] TTN: ${TTNNumber} Row: ${rowNumber}`
+      );
+      continue;
+    }
+
+    // console.log(row);
   }
 }
