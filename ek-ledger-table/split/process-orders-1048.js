@@ -55,4 +55,9 @@ function processOrders1048() {
     firstRowToConsider: balanceSheetFirstRowToConsider,
     lastRow: balanceSheetLastRow,
   } = balanceInfo;
+
+  const ordersSheetColIndex = getSheetColIndexes(config.ordersSheet.col);
+  const balanceSheetColIndex = getSheetColIndexes(config.balanceSheet.col);
+  Logger.log(ordersSheetColIndex);
+  Logger.log(balanceSheetColIndex);
 }
