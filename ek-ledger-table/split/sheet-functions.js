@@ -23,8 +23,5 @@ function getSheetLastRow(sheet, firstRowToConsider) {
     return;
   }
 
-  const number = lastRow;
-  const index = lastRow - 1;
-
-  return { number: number, index: index };
+  return lastRow;
 }

@@ -1,60 +1,42 @@
 function processOrders1048() {
   const email = "ros.g6w@gmail.com"; // TODO move to creds
+  const scriptName = "Process Orders 1048";
+  const targetStatus = "shipped";
+  const orderCompleteStatus = "done";
+  const targetCard = (card) => {
+    return !card.includes("7423");
+  };
+  const loopTimeout = 1000; // Delay between API calls in ms
+  let updatesMadeInOrdersSheet = false;
 
-  const config = {
-    scriptName: "Process Orders 1048",
-    targetStatus: "shipped",
-    targetCard: (card) => {
-      return !card.includes("7423");
-    },
-    loopTimeout: 1000, // Delay between API calls in ms
-
-    ordersSheet: {
-      name: "orderstest",
-      firstRowToConsider: {
-        number: 2,
-        index: 1,
-      },
-      col: {
-        description: {
-          number: 1, // Column A
-          index: 0,
-        },
-        price: {
-          number: 2, // Column B
-          index: 1,
-        },
-        card: {
-          number: 7, // Column G
-          index: 6,
-        },
-        status: {
-          number: 8, // Column H
-          index: 7,
-        },
-        statusUpdatedDate: {
-          number: 11, // Column K
-          index: 10,
-        },
-      },
+  const ordersSheet = {
+    name: "orderstest",
+    firstRowToConsider: 2,
+    col: {
+      description: 1, // Column A
+      price: 2, // Column B
+      card: 7, // Column G
+      status: 8, // Column H
+      statusUpdatedDate: 11, // Column K
     },
   };
 
+  const getIndex = (numeber) => numeber - 1;
   const noSheetUpdatesMessage = (sheetName) =>
     `NO UPDATES REQUIRED IN '${sheetName}'`; // TODO conside to move somewhere
   const sheetUpdateErrorMessage = (error, sheetName) =>
     `[SHEET_UPDATE_ERROR] Error writing values to '${sheetName}': ${error}`; // TODO conside to move somewhere
-  const emailSubjectOnSuccess = `✅ ${config.scriptName} виконано успішно`; // TODO conside to move somewhere
-  const emailSubjectOnError = `❌ ${config.scriptName} не виконано`; // TODO conside to move somewhere
+  const emailSubjectOnSuccess = `✅ ${scriptName} виконано успішно`; // TODO conside to move somewhere
+  const emailSubjectOnError = `❌ ${scriptName} не виконано`; // TODO conside to move somewhere
 
-  const ordersSheetClass = getSheet12345(config.ordersSheet.name); // https://developers.google.com/apps-script/reference/spreadsheet/sheet#getLastRow()
+  const ordersSheetClass = getSheet12345(ordersSheet.name); // https://developers.google.com/apps-script/reference/spreadsheet/sheet#getLastRow()
 
   if (!ordersSheetClass) {
     getLogsAndSendEmail(email, emailSubjectOnError);
     return;
   }
 
-  const ordersSheetLastRow = getSheetLastRow(ordersSheetClass); // { number: 3, index: 2 }
+  const ordersSheetLastRow = getSheetLastRow(ordersSheetClass);
 
   if (!ordersSheetLastRow) {
     getLogsAndSendEmail(email, emailSubjectOnError);
@@ -63,35 +45,26 @@ function processOrders1048() {
 
   // TODO try catch
   const ordersSheetRange = ordersSheetClass.getRange(
-    config.ordersSheet.firstRowToConsider.number,
-    config.ordersSheet.col.description.number,
-    ordersSheetLastRow.number -
-      config.ordersSheet.firstRowToConsider.number +
-      1,
+    ordersSheet.firstRowToConsider,
+    ordersSheet.col.description,
+    ordersSheetLastRow - ordersSheet.firstRowToConsider + 1,
     11 // Read 11 columns (A through K)
   );
 
   // TODO try catch
   const ordersSheetValues = ordersSheetRange.getValues();
 
-  const today = new Date();
-  const spreadsheetTimeZone =
-    SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(); // TODO try catch
-
-  let updatesMadeInOrdersSheet = false;
-
   for (let i = 0; i < ordersSheetValues.length; i++) {
     const row = ordersSheetValues[i];
-    const rowNumber = i + config.ordersSheet.firstRowToConsider.number; // Actual row number in Orders Sheet
-    const currentOrderStatus = row[config.ordersSheet.col.status.index];
-    const description = row[config.ordersSheet.col.description.index];
-    const cardValue = row[config.ordersSheet.col.card.index];
-    const priceValue = row[config.ordersSheet.col.price.index];
+    const rowNumber = i + ordersSheet.firstRowToConsider; // Actual row number in Orders Sheet
+    const currentOrderStatus = row[getIndex(ordersSheet.col.status)];
+    const description = row[getIndex(ordersSheet.col.description)];
+    const cardValue = row[getIndex(ordersSheet.col.card)];
+    const priceValue = row[getIndex(ordersSheet.col.price)];
 
-    if (!currentOrderStatus || currentOrderStatus !== config.targetStatus)
-      continue;
+    if (!currentOrderStatus || currentOrderStatus !== targetStatus) continue;
 
-    if (!config.targetCard(cardValue)) continue;
+    if (!targetCard(cardValue)) continue;
 
     if (!description || typeof description !== "string") {
       Logger.log(
@@ -118,16 +91,14 @@ function processOrders1048() {
 
     let TTNData;
 
-    // TODO config.loopTimeout replace to loopTimeout
-    // TODO all config.{smth} replace to variable
     try {
       TTNData = fetchTTNData(TTNNumber);
-      if (config.loopTimeout > 0) Utilities.sleep(config.loopTimeout);
+      if (loopTimeout > 0) Utilities.sleep(loopTimeout);
     } catch (error) {
       Logger.log(
         `TTN fetch has faild. ${error} [ERROR] TTN: ${TTNNumber} Row: ${rowNumber}`
       );
-      if (config.loopTimeout > 0) Utilities.sleep(config.loopTimeout);
+      if (loopTimeout > 0) Utilities.sleep(loopTimeout);
       continue;
     }
 
@@ -162,7 +133,6 @@ function processOrders1048() {
       !npTTNIsReceived(TTNStatusCode) &&
       !rzTTNIsReceived(TTNStatusCode)
     ) {
-      console.log(11);
       Logger.log(
         `Order status is 'shipped' but TTN status is not 'shiiped'. [WARNING] ${TTNStatusName} TTN Status Code: ${TTNStatusCode} TTN: ${TTNNumber} Row: ${rowNumber}`
       );
@@ -177,45 +147,35 @@ function processOrders1048() {
         cardValue
       )
     ) {
-      console.log(22);
       continue;
     }
 
     if (!npTTNIsReceived(TTNStatusCode) && !rzTTNIsReceived(TTNStatusCode)) {
-      console.log(33);
       continue;
     }
 
-    console.log(1);
-
     // Update Status in Orders Sheet values array
-    ordersSheetValues[i][config.ordersSheet.col.status.index] = "done";
+    ordersSheetValues[i][getIndex(ordersSheet.col.status)] =
+      orderCompleteStatus;
 
-    console.log(2);
-
-    // === ЗАСТОСОВУЄМО ФОРМАТУВАННЯ ДАТИ В РЯДОК ДЛЯ Orders Sheet ===
+    // Formate Date
+    const today = new Date();
+    const spreadsheetTimeZone =
+      SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(); // TODO try catch
     const todayFormattedString = Utilities.formatDate(
       today,
       spreadsheetTimeZone,
       "dd/MM/yyyy"
-    ); // Форматуємо дату
-    ordersSheetValues[i][config.ordersSheet.col.statusUpdatedDate.index] =
-      todayFormattedString; // Записуємо рядок
-    // =============================================================
-
-    console.log(3);
+    );
+    ordersSheetValues[i][getIndex(ordersSheet.col.statusUpdatedDate)] =
+      todayFormattedString;
 
     updatesMadeInOrdersSheet = true; // Mark Orders Sheet for update
-
-    console.log(4);
-
-    console.log(ordersSheetValues[i]);
   }
 
   if (!updatesMadeInOrdersSheet) {
-    Logger.log(noSheetUpdatesMessage(config.ordersSheet.name));
-    getLogsAndSendEmail(email, emailSubjectOnSuccess);
-    console.log(5);
+    Logger.log(noSheetUpdatesMessage(ordersSheet.name));
+    // getLogsAndSendEmail(email, emailSubjectOnSuccess);
     return;
   }
 
@@ -227,11 +187,10 @@ function processOrders1048() {
     // Error The data you entered in cell H871 violates the data validation rules set on this cell. Please enter one of the following values: in progress, shipped, done, skip.
 
     Logger.log(
-      `SUCCESSFULLY UPDATED STATUSES AND DATES IN '${config.ordersSheet.name}'.`
+      `SUCCESSFULLY UPDATED STATUSES AND DATES IN '${ordersSheet.name}'.`
     );
-    console.log(6);
   } catch (error) {
-    Logger.log(sheetUpdateErrorMessage(error, config.ordersSheet.name));
+    Logger.log(sheetUpdateErrorMessage(error, ordersSheet.name));
   }
 
   // getLogsAndSendEmail(email, emailSubjectOnSuccess);
