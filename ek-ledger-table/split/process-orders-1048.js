@@ -35,12 +35,15 @@ function processOrders1048() {
     sheet: ordersSheet,
     firstRowToConsider: ordersSheetFirstRowToConsider,
     lastRow: ordersSheetLastRow,
-  } = getSheet(config.ordersSheet.name, config.ordersSheet.firstRowToConsider);
+  } = getSheet12345(
+    config.ordersSheet.name,
+    config.ordersSheet.firstRowToConsider
+  );
   const {
     sheet: balanceSheet,
     firstRowToConsider: balanceSheetFirstRowToConsider,
     lastRow: balanceSheetLastRow,
-  } = getSheet(
+  } = getSheet12345(
     config.balanceSheet.name,
     config.balanceSheet.firstRowToConsider
   );
@@ -48,33 +51,5 @@ function processOrders1048() {
   if (!ordersSheet || !balanceSheet) {
     getLogsAndSendEmail(email, emailSubjectOnError);
     return;
-  }
-
-  function getSheet(sheetName, firstRowToConsider) {
-    try {
-      const sheet =
-        SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
-
-      if (!sheet) {
-        Logger.log(
-          `[SHEET_IS_NOT_FOUND] Sheet with name "${sheetName}" not found.`
-        );
-        return;
-      }
-
-      const lastRow = sheet.getLastRow();
-
-      if (lastRow < firstRowToConsider) {
-        Logger.log(
-          `[SHEET_IS_EMPTY] Sheet: ${sheetName} No data rows to process.`
-        );
-        return;
-      }
-
-      return { sheet, firstRowToConsider, lastRow };
-    } catch (error) {
-      Logger.log(`Error: in getSheet() function ${error}`);
-      return;
-    }
   }
 }
