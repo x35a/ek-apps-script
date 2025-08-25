@@ -136,6 +136,31 @@ function processOrders1048() {
       continue;
     }
 
+    const {
+      TTNStatusCode,
+      TTNStatusName,
+      TTNAfterpaymentAmount,
+      npTTNLastTransactionStatusGM = null,
+      npTTNLastCreatedOnTheBasisDocumentType = null,
+      rzTTNDepartureDate = null,
+    } = TTNData;
+
+    // keep it before paymentAmountIsOk function
+    // reason: np privat person ttn has no payment amount data before it's shipped therefore it can't pass paymentAmountIsOk check
+    // keep it before row log
+    // reason: print only shipped orders with inprogress status
+    if (
+      processInProgressOrders &&
+      !npTTNIsShipped(TTNStatusCode) &&
+      !rzTTNIsShipped(rzTTNDepartureDate)
+    ) {
+      continue;
+    }
+
+    Logger.log(
+      `${TTNStatusName} -- TTN: ${TTNNumber} -- TTN Status Code: ${TTNStatusCode} -- Card: ${cardValue} -- Row: ${rowNumber}`
+    );
+
     // console.log(row);
   }
 }
