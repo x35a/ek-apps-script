@@ -32,14 +32,14 @@ function processOrders1048() {
   const ordersSheetClass = getSheet12345(ordersSheet.name); // https://developers.google.com/apps-script/reference/spreadsheet/sheet#getLastRow()
 
   if (!ordersSheetClass) {
-    getLogsAndSendEmail(email, emailSubjectOnError);
+    getLogsAndSendEmailIfErrors(email, emailSubjectOnError);
     return;
   }
 
   const ordersSheetLastRow = getSheetLastRow(ordersSheetClass);
 
   if (!ordersSheetLastRow) {
-    getLogsAndSendEmail(email, emailSubjectOnError);
+    getLogsAndSendEmailIfErrors(email, emailSubjectOnError);
     return;
   }
 
@@ -179,7 +179,7 @@ function processOrders1048() {
 
   if (!updatesMadeInOrdersSheet) {
     Logger.log(noSheetUpdatesMessage(ordersSheet.name));
-    // getLogsAndSendEmail(email, emailSubjectOnSuccess);
+    getLogsAndSendEmailIfErrors(email, emailSubjectOnSuccess);
     return;
   }
 
@@ -193,7 +193,21 @@ function processOrders1048() {
     Logger.log(sheetUpdateErrorMessage(error, ordersSheet.name));
   }
 
-  // getLogsAndSendEmail(email, emailSubjectOnSuccess);
+  getLogsAndSendEmailIfErrors(email, emailSubjectOnSuccess);
 
   // TODO send emails on error or warning
+}
+
+function getLogsAndSendEmailIfErrors(email, subject) {
+  let logMessage = Logger.getLog();
+
+  // Перевіряємо чи є в логах "warning" або "error" (без врахування регістру)
+  const hasErrorsOrWarnings = /warning|error/i.test(logMessage);
+
+  if (hasErrorsOrWarnings) {
+    logMessage = commonLib.cleanLogPrefix(logMessage); // Очищення та форматування логів
+    commonLib.sendEmail(email, subject, logMessage);
+  } else {
+    Logger.log("No warnings or errors found in logs - email not sent");
+  }
 }
