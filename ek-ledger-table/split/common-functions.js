@@ -3,7 +3,7 @@ function getIndex(numeber) {
 }
 
 function noSheetUpdatesMessage(sheetName) {
-  return `NO UPDATES REQUIRED IN '${sheetName}'`;
+  return `NO UPDATES REQUIRED IN '${sheetName}' TABLE`;
 }
 
 function getTodayFormattedString() {
@@ -129,4 +129,91 @@ function paymentAmountIsOk12345(
   }
 
   return true;
+}
+
+function logRowNumber(rowNumber) {
+  Logger.log(`ROW ${rowNumber}`);
+}
+
+function logTTNInfo(
+  TTNStatusName,
+  TTNNumber,
+  TTNStatusCode,
+  cardValue,
+  rowNumber
+) {
+  Logger.log(
+    `${TTNStatusName} -- TTN: ${TTNNumber} -- TTN Status Code: ${TTNStatusCode} -- Card: ${cardValue} -- Row: ${rowNumber}`
+  );
+}
+
+function logOrderUpdates(orderCompleteStatus, todayFormattedString, rowNumber) {
+  Logger.log(
+    `Update -- Col "status": ${orderCompleteStatus} -- Col "status updated date": ${todayFormattedString} -- Row ${rowNumber}`
+  );
+}
+
+function logOrderWrongStatus(
+  TTNStatusName,
+  TTNStatusCode,
+  TTNNumber,
+  rowNumber
+) {
+  Logger.log(
+    `[WARNING] Order status is 'shipped' (in table) but TTN status is not 'shipped'. ${TTNStatusName} TTN Status Code: ${TTNStatusCode} TTN: ${TTNNumber} Row: ${rowNumber}`
+  );
+}
+
+function descriptionIsOk(description, rowNumber) {
+  if (!description || typeof description !== "string") {
+    Logger.log(
+      `[WARNING] Cell description is empty or not a string. Cell description: "${description}" Row: ${rowNumber}`
+    );
+    return false;
+  }
+  return true;
+}
+
+function TTNNumberIsOk(TTNNumber, description, rowNumber) {
+  if (!TTNNumber) {
+    Logger.log(
+      `[WARNING] TTN number is not found. Cell description: "${description}" Row: ${rowNumber}`
+    );
+    return false;
+  }
+  return true;
+}
+
+function fetchTTNDataIsOk(fetchTTNData, rowNumber) {
+  if (!fetchTTNData) {
+    Logger.log(
+      `[WARNING] TTN FETCH function is null. Fetch function: ${fetchTTNData} Row: ${rowNumber}`
+    );
+    return false;
+  }
+  return true;
+}
+
+function tryFetchTTNData(TTNNumber, fetchTTNData, loopTimeout, rowNumber) {
+  let TTNData;
+
+  try {
+    TTNData = fetchTTNData(TTNNumber);
+    if (loopTimeout > 0) Utilities.sleep(loopTimeout);
+  } catch (error) {
+    Logger.log(
+      `[ERROR] TTN fetch has faild. ${error} TTN: ${TTNNumber} Row: ${rowNumber}`
+    );
+    if (loopTimeout > 0) Utilities.sleep(loopTimeout);
+    return false;
+  }
+
+  if (!TTNData) {
+    Logger.log(
+      `[WARNING] TTN data is null. Probably one of the Fetch functions have failed. TTN: ${TTNNumber} Row: ${rowNumber}`
+    );
+    return false;
+  }
+
+  return TTNData;
 }
