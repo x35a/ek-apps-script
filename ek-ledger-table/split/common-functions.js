@@ -20,7 +20,7 @@ function getTodayFormattedString() {
 }
 
 function getEmailSubjectOnErrorOrWarning(scriptName) {
-  return `❌ ${scriptName} має WARNING або ERROR`;
+  return `⚠️ ${scriptName} має WARNING або ERROR`;
 }
 
 function getLogsAndSendEmailIfErrors(email, subject) {

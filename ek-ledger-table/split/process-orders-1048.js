@@ -133,7 +133,7 @@ function processOrders1048() {
       !rzTTNIsReceived(TTNStatusCode)
     ) {
       Logger.log(
-        `Order status is 'shipped' (in table) but TTN status is not 'shiiped'. [WARNING] ${TTNStatusName} TTN Status Code: ${TTNStatusCode} TTN: ${TTNNumber} Row: ${rowNumber}`
+        `Order status is 'shipped' (in table) but TTN status is not 'shipped'. [WARNING] ${TTNStatusName} TTN Status Code: ${TTNStatusCode} TTN: ${TTNNumber} Row: ${rowNumber}`
       );
       continue;
     }
@@ -158,8 +158,9 @@ function processOrders1048() {
       orderCompleteStatus;
 
     // Update "status updated date" cell value
+    const todayFormattedString = getTodayFormattedString();
     ordersSheetValues[i][getIndex(ordersSheet.col.statusUpdatedDate)] =
-      getTodayFormattedString();
+      todayFormattedString;
 
     Logger.log(
       `Update -- Col "status": ${orderCompleteStatus} -- Col "status updated date": ${todayFormattedString} -- Row ${rowNumber}`
