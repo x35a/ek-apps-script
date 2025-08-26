@@ -22,6 +22,7 @@ function processOrders1048() {
     },
   };
 
+  // TODO all sheet code move to single function then return all values then check if values difined
   const ordersSheetClass = getSheet12345(ordersSheet.name); // https://developers.google.com/apps-script/reference/spreadsheet/sheet#getLastRow()
 
   if (!ordersSheetClass) {
@@ -72,7 +73,7 @@ function processOrders1048() {
       continue;
     }
 
-    const { TTNNumber, fetchTTNData } = findTTNNumber(description);
+    const { TTNNumber, fetchTTNData } = findTTNNumber12345(description);
 
     if (!TTNNumber) {
       Logger.log(
@@ -91,7 +92,7 @@ function processOrders1048() {
     let TTNData;
 
     try {
-      TTNData = fetchTTNData(TTNNumber);
+      TTNData = fetchTTNData12345(TTNNumber);
       if (loopTimeout > 0) Utilities.sleep(loopTimeout);
     } catch (error) {
       Logger.log(
@@ -127,10 +128,10 @@ function processOrders1048() {
     // keep it before row log
     // reason: print only shipped orders with inprogress status
     if (
-      !npTTNIsShipped(TTNStatusCode) &&
-      !rzTTNIsShipped(rzTTNDepartureDate) &&
-      !npTTNIsReceived(TTNStatusCode) &&
-      !rzTTNIsReceived(TTNStatusCode)
+      !npTTNIsShipped12345(TTNStatusCode) &&
+      !rzTTNIsShipped12345(rzTTNDepartureDate) &&
+      !npTTNIsReceived12345(TTNStatusCode) &&
+      !rzTTNIsReceived12345(TTNStatusCode)
     ) {
       Logger.log(
         `[WARNING] Order status is 'shipped' (in table) but TTN status is not 'shipped'. ${TTNStatusName} TTN Status Code: ${TTNStatusCode} TTN: ${TTNNumber} Row: ${rowNumber}`
@@ -139,7 +140,7 @@ function processOrders1048() {
     }
 
     if (
-      !paymentAmountIsOk(
+      !paymentAmountIsOk12345(
         rowNumber,
         TTNAfterpaymentAmount || npTTNLastTransactionStatusGM,
         priceValue,
@@ -149,7 +150,10 @@ function processOrders1048() {
       continue;
     }
 
-    if (!npTTNIsReceived(TTNStatusCode) && !rzTTNIsReceived(TTNStatusCode)) {
+    if (
+      !npTTNIsReceived12345(TTNStatusCode) &&
+      !rzTTNIsReceived12345(TTNStatusCode)
+    ) {
       continue;
     }
 
