@@ -5,13 +5,14 @@ function processOrders7423() {
   const targetStatus = "shipped";
   const orderCompleteStatus = "done";
   const targetCard = (card) => {
-    return !card.includes("7423");
+    return card.includes("7423");
   };
   const loopTimeout = 1000; // Delay between API calls in ms
   let updatesMadeInOrdersSheet = false;
+  const rowsForBalanceSheet = [];
 
   const ordersSheet = {
-    name: "orders",
+    name: "orderstest",
     firstRowToConsider: 2,
     col: {
       description: 1, // Column A
@@ -22,6 +23,16 @@ function processOrders7423() {
     },
   };
 
+  const balanceSheet = {
+    name: "balancetest",
+    firstRowToConsider: 2,
+    col: {
+      total: 1, // Column A
+      date: 2, // Column B
+      description: 3, // Column C
+    },
+  };
+
   const { sheetRange: ordersSheetRange, sheetValues: ordersSheetValues } =
     getSheetData(
       ordersSheet.name,
@@ -29,8 +40,20 @@ function processOrders7423() {
       ordersSheet.col.description,
       ordersSheet.col.statusUpdatedDate
     );
+  const { sheetRange: balanceSheetRange, sheetValues: balanceSheetValues } =
+    getSheetData(
+      balanceSheet.name,
+      balanceSheet.firstRowToConsider,
+      balanceSheet.col.total,
+      balanceSheet.col.description
+    );
 
-  if (!ordersSheetRange || !ordersSheetValues) {
+  if (
+    !ordersSheetRange ||
+    !ordersSheetValues ||
+    !balanceSheetRange ||
+    !balanceSheetValues
+  ) {
     getLogsAndSendEmailIfErrors(email, scriptName);
     return;
   }
