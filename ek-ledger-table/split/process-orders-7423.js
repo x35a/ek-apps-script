@@ -70,50 +70,24 @@ function processOrders7423() {
 
     if (!targetCard(cardValue)) continue;
 
-    Logger.log(`ROW ${rowNumber}`);
+    logRowNumber(rowNumber);
 
-    if (!description || typeof description !== "string") {
-      Logger.log(
-        `[WARNING] Cell description is empty or not a string. Cell description: "${description}" Row: ${rowNumber}`
-      );
-      continue;
-    }
+    if (!descriptionIsOk(description, rowNumber)) continue;
 
     const { TTNNumber, fetchTTNData } = findTTNNumber12345(description);
 
-    if (!TTNNumber) {
-      Logger.log(
-        `[WARNING] TTN number is not found. Cell description: "${description}" Row: ${rowNumber}`
-      );
-      continue;
-    }
+    if (!TTNNumberIsOk(TTNNumber, description, rowNumber)) continue;
 
-    if (!fetchTTNData) {
-      Logger.log(
-        `[WARNING] TTN FETCH function is null. Fetch function: ${fetchTTNData} Row: ${rowNumber}`
-      );
-      continue;
-    }
+    if (!fetchTTNDataIsOk(fetchTTNData, rowNumber)) continue;
 
-    let TTNData;
+    const TTNData = tryFetchTTNData(
+      TTNNumber,
+      fetchTTNData,
+      loopTimeout,
+      rowNumber
+    );
 
-    try {
-      TTNData = fetchTTNData(TTNNumber);
-      if (loopTimeout > 0) Utilities.sleep(loopTimeout);
-    } catch (error) {
-      Logger.log(
-        `[ERROR] TTN fetch has faild. ${error} TTN: ${TTNNumber} Row: ${rowNumber}`
-      );
-      if (loopTimeout > 0) Utilities.sleep(loopTimeout);
-      continue;
-    }
-
-    if (!TTNData) {
-      Logger.log(
-        `[WARNING] TTN data is null. Probably one of the Fetch functions have failed. TTN: ${TTNNumber} Row: ${rowNumber}`
-      );
-      continue;
-    }
+    if (!TTNData) continue;
 
     const {
       TTNStatusCode,
@@ -124,9 +98,7 @@ function processOrders7423() {
       rzTTNDepartureDate = null,
     } = TTNData;
 
-    Logger.log(
-      `${TTNStatusName} -- TTN: ${TTNNumber} -- TTN Status Code: ${TTNStatusCode} -- Card: ${cardValue} -- Row: ${rowNumber}`
-    );
+    logTTNInfo(TTNStatusName, TTNNumber, TTNStatusCode, cardValue, rowNumber);
 
     // What if order status is 'shipped' but the order was not actually shipped or TTN status is diff to shipped or received.
     // keep it before paymentAmountIsOk function
@@ -139,9 +111,7 @@ function processOrders7423() {
       !npTTNIsReceived12345(TTNStatusCode) &&
       !rzTTNIsReceived12345(TTNStatusCode)
     ) {
-      Logger.log(
-        `[WARNING] Order status is 'shipped' (in table) but TTN status is not 'shipped'. ${TTNStatusName} TTN Status Code: ${TTNStatusCode} TTN: ${TTNNumber} Row: ${rowNumber}`
-      );
+      logOrderWrongStatus(TTNStatusName, TTNStatusCode, TTNNumber, rowNumber);
       continue;
     }
 
@@ -172,9 +142,7 @@ function processOrders7423() {
     ordersSheetValues[i][getIndex(ordersSheet.col.statusUpdatedDate)] =
       todayFormattedString;
 
-    Logger.log(
-      `Update -- Col "status": ${orderCompleteStatus} -- Col "status updated date": ${todayFormattedString} -- Row ${rowNumber}`
-    );
+    logOrderUpdates(orderCompleteStatus, todayFormattedString, rowNumber);
 
     updatesMadeInOrdersSheet = true; // Mark Orders Sheet for update
   }
