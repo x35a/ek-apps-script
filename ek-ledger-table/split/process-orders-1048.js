@@ -92,7 +92,7 @@ function processOrders1048() {
     let TTNData;
 
     try {
-      TTNData = fetchTTNData12345(TTNNumber);
+      TTNData = fetchTTNData(TTNNumber);
       if (loopTimeout > 0) Utilities.sleep(loopTimeout);
     } catch (error) {
       Logger.log(
