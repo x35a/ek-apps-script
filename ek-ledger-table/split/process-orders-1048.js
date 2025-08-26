@@ -67,7 +67,7 @@ function processOrders1048() {
 
     if (!description || typeof description !== "string") {
       Logger.log(
-        `Cell description is empty or not a string: "${description}" [WARNING] Row: ${rowNumber}`
+        `[WARNING] Cell description is empty or not a string. Cell description: "${description}" Row: ${rowNumber}`
       );
       continue;
     }
@@ -76,14 +76,14 @@ function processOrders1048() {
 
     if (!TTNNumber) {
       Logger.log(
-        `TTN number is not found. Cell description: "${description}" [WARNING] Row: ${rowNumber}`
+        `[WARNING] TTN number is not found. Cell description: "${description}" Row: ${rowNumber}`
       );
       continue;
     }
 
     if (!fetchTTNData) {
       Logger.log(
-        `TTN FETCH function is null. Fetch function: ${fetchTTNData} [WARNING] Row: ${rowNumber}`
+        `[WARNING] TTN FETCH function is null. Fetch function: ${fetchTTNData} Row: ${rowNumber}`
       );
       continue;
     }
@@ -95,7 +95,7 @@ function processOrders1048() {
       if (loopTimeout > 0) Utilities.sleep(loopTimeout);
     } catch (error) {
       Logger.log(
-        `TTN fetch has faild. ${error} [ERROR] TTN: ${TTNNumber} Row: ${rowNumber}`
+        `[ERROR] TTN fetch has faild. ${error} TTN: ${TTNNumber} Row: ${rowNumber}`
       );
       if (loopTimeout > 0) Utilities.sleep(loopTimeout);
       continue;
@@ -103,7 +103,7 @@ function processOrders1048() {
 
     if (!TTNData) {
       Logger.log(
-        `TTN data is null. Probably one of the Fetch functions have failed. [WARNING] TTN: ${TTNNumber} Row: ${rowNumber}`
+        `[WARNING] TTN data is null. Probably one of the Fetch functions have failed. TTN: ${TTNNumber} Row: ${rowNumber}`
       );
       continue;
     }
@@ -133,7 +133,7 @@ function processOrders1048() {
       !rzTTNIsReceived(TTNStatusCode)
     ) {
       Logger.log(
-        `Order status is 'shipped' (in table) but TTN status is not 'shipped'. [WARNING] ${TTNStatusName} TTN Status Code: ${TTNStatusCode} TTN: ${TTNNumber} Row: ${rowNumber}`
+        `[WARNING] Order status is 'shipped' (in table) but TTN status is not 'shipped'. ${TTNStatusName} TTN Status Code: ${TTNStatusCode} TTN: ${TTNNumber} Row: ${rowNumber}`
       );
       continue;
     }
