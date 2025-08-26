@@ -39,7 +39,7 @@ function findTTNNumber12345(description) {
   if (npTTN) {
     return {
       TTNNumber: npTTN,
-      fetchTTNData: npFetchTTNData,
+      fetchTTNData: npFetchTTNData12345,
     };
   }
 
