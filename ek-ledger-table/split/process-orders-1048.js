@@ -1,4 +1,5 @@
 function processOrders1048() {
+  const scriptProperties = PropertiesService.getScriptProperties();
   const email = scriptProperties.getProperty("G6W_GMAIL");
   const scriptName = "Process Orders 1048";
   const targetStatus = "shipped";
@@ -134,7 +135,7 @@ function processOrders1048() {
       !rzTTNIsReceived(TTNStatusCode)
     ) {
       Logger.log(
-        `Order status is 'shipped' but TTN status is not 'shiiped'. [WARNING] ${TTNStatusName} TTN Status Code: ${TTNStatusCode} TTN: ${TTNNumber} Row: ${rowNumber}`
+        `Order status is 'shipped' (in table) but TTN status is not 'shiiped'. [WARNING] ${TTNStatusName} TTN Status Code: ${TTNStatusCode} TTN: ${TTNNumber} Row: ${rowNumber}`
       );
       continue;
     }
@@ -198,6 +199,7 @@ function processOrders1048() {
   // TODO send emails on error or warning
 }
 
+// TODO change subject
 function getLogsAndSendEmailIfErrors(email, subject) {
   let logMessage = Logger.getLog();
 
