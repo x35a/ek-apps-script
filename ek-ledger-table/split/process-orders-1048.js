@@ -31,10 +31,7 @@ function processOrders1048() {
     );
 
   if (!ordersSheetRange || !ordersSheetValues) {
-    getLogsAndSendEmailIfErrors(
-      email,
-      getEmailSubjectOnErrorOrWarning(scriptName)
-    );
+    getLogsAndSendEmailIfErrors(email, scriptName);
     return;
   }
 
@@ -167,8 +164,5 @@ function processOrders1048() {
   // --- Write status updates back to Orders Sheet ---
   ordersSheetRange.setValues(ordersSheetValues);
 
-  getLogsAndSendEmailIfErrors(
-    email,
-    getEmailSubjectOnErrorOrWarning(scriptName)
-  );
+  getLogsAndSendEmailIfErrors(email, scriptName);
 }

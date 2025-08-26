@@ -19,11 +19,7 @@ function getTodayFormattedString() {
   return todayFormattedString;
 }
 
-function getEmailSubjectOnErrorOrWarning(scriptName) {
-  return `⚠️ ${scriptName} має WARNING або ERROR`;
-}
-
-function getLogsAndSendEmailIfErrors(email, subject) {
+function getLogsAndSendEmailIfErrors(email, scriptName) {
   let logMessage = Logger.getLog();
 
   // Перевіряємо чи є в логах "warning" або "error" (без врахування регістру)
@@ -32,6 +28,9 @@ function getLogsAndSendEmailIfErrors(email, subject) {
   if (!hasErrorsOrWarnings) return;
 
   logMessage = commonLib.cleanLogPrefix(logMessage); // Очищення та форматування логів
+
+  const subject = `⚠️ ${scriptName} has WARNING or ERROR`;
+
   commonLib.sendEmail(email, subject, logMessage);
 }
 
