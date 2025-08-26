@@ -126,6 +126,7 @@ function processOrders1048() {
 
   if (!updatesMadeInOrdersSheet) {
     Logger.log(noSheetUpdatesMessage(ordersSheet.name));
+    getLogsAndSendEmailIfErrors(email, scriptName);
     return;
   }
 

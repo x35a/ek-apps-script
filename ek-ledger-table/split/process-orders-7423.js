@@ -133,11 +133,27 @@ function processOrders7423() {
       continue;
     }
 
-    // Update "status" cell value
+    if (
+      !card7423LastTransactionStatusIsOk12345(
+        rowNumber,
+        npTTNLastTransactionStatusGM,
+        npTTNLastCreatedOnTheBasisDocumentType
+      )
+    )
+      continue;
+
+    // Collect data for Balance Sheet
+    rowsForBalanceSheet.push([
+      priceValue, // Total (Column A in Balance)
+      new Date(), // <-- Тут все ще записується об'єкт Date для Balance Sheet
+      `auto_script ${TTNNumber}`, // Descriptions (Column C in Balance)
+    ]);
+
+    // Update "status" cell value (orders sheet)
     ordersSheetValues[i][getIndex(ordersSheet.col.status)] =
       orderCompleteStatus;
 
-    // Update "status updated date" cell value
+    // Update "status updated date" cell value (orders sheet)
     const todayFormattedString = getTodayFormattedString();
     ordersSheetValues[i][getIndex(ordersSheet.col.statusUpdatedDate)] =
       todayFormattedString;
@@ -149,11 +165,39 @@ function processOrders7423() {
 
   if (!updatesMadeInOrdersSheet) {
     Logger.log(noSheetUpdatesMessage(ordersSheet.name));
+    getLogsAndSendEmailIfErrors(email, scriptName);
     return;
   }
 
   // --- Write status updates back to Orders Sheet ---
   ordersSheetRange.setValues(ordersSheetValues);
+
+  // -- Update Balance sheet --
+
+  if (!rowsForBalanceSheet.length) {
+    Logger.log(
+      `[WARNING] No updates in Balance sheet can be made. Reason: "rowsForBalanceSheet" array is empty.`
+    );
+    getLogsAndSendEmailIfErrors(email, scriptName);
+    return;
+  }
+
+  // --- Write collected data to Balance Sheet ---
+  const balanceSheetClass =
+    SpreadsheetApp.getActiveSpreadsheet().getSheetByName(balanceSheet.name);
+  const balanceSheetLastRow = balanceSheetClass.getLastRow();
+  const balanceRangeToWrite = balanceSheetClass.getRange(
+    balanceSheetLastRow + 1, // Start writing in the next empty row
+    balanceSheet.col.total, // 1-based start column (A)
+    rowsForBalanceSheet.length, // Number of rows to write
+    rowsForBalanceSheet[0].length // Number of columns to write (Total, Date, Descriptions)
+  );
+
+  balanceRangeToWrite.setValues(rowsForBalanceSheet);
+
+  rowsForBalanceSheet.forEach((row) =>
+    Logger.log(`${row[0]} ${row[2]} ADDED TO '${balanceSheet.name}'`)
+  );
 
   getLogsAndSendEmailIfErrors(email, scriptName);
 }

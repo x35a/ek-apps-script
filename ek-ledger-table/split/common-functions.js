@@ -217,3 +217,25 @@ function tryFetchTTNData(TTNNumber, fetchTTNData, loopTimeout, rowNumber) {
 
   return TTNData;
 }
+
+function card7423LastTransactionStatusIsOk12345(
+  rowNumber,
+  LastTransactionStatusGM,
+  LastCreatedOnTheBasisDocumentType
+) {
+  if (
+    LastTransactionStatusGM === "Видача" &&
+    LastCreatedOnTheBasisDocumentType === "RedeliveryGM"
+  )
+    return true;
+  else {
+    Logger.log(
+      `[WARNING] Перевір надходження грошового переказу. 
+      LastTransactionStatusGM: ${LastTransactionStatusGM || "статус відсутній"} 
+      LastCreatedOnTheBasisDocumentType: ${
+        LastCreatedOnTheBasisDocumentType || "статус відсутній"
+      } Row: ${rowNumber}`
+    );
+    return false;
+  }
+}
