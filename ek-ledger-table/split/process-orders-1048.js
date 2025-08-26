@@ -1,5 +1,5 @@
 function processOrders1048() {
-  const email = "ros.g6w@gmail.com"; // TODO move to creds
+  const email = scriptProperties.getProperty("G6W_GMAIL");
   const scriptName = "Process Orders 1048";
   const targetStatus = "shipped";
   const orderCompleteStatus = "done";
