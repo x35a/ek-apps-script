@@ -22,29 +22,26 @@ function processOrders1048() {
     },
   };
 
-  const getIndex = (numeber) => numeber - 1;
-  const noSheetUpdatesMessage = (sheetName) =>
-    `NO UPDATES REQUIRED IN '${sheetName}'`; // TODO conside to move somewhere
-  const sheetUpdateErrorMessage = (error, sheetName) =>
-    `[SHEET_UPDATE_ERROR] Error writing values to '${sheetName}': ${error}`; // TODO conside to move somewhere
-  const emailSubjectOnSuccess = `✅ ${scriptName} виконано успішно`; // TODO conside to move somewhere
-  const emailSubjectOnError = `❌ ${scriptName} не виконано`; // TODO conside to move somewhere
-
   const ordersSheetClass = getSheet12345(ordersSheet.name); // https://developers.google.com/apps-script/reference/spreadsheet/sheet#getLastRow()
 
   if (!ordersSheetClass) {
-    getLogsAndSendEmailIfErrors(email, emailSubjectOnError);
+    getLogsAndSendEmailIfErrors(
+      email,
+      getEmailSubjectOnErrorOrWarning(scriptName)
+    );
     return;
   }
 
   const ordersSheetLastRow = getSheetLastRow(ordersSheetClass);
 
   if (!ordersSheetLastRow) {
-    getLogsAndSendEmailIfErrors(email, emailSubjectOnError);
+    getLogsAndSendEmailIfErrors(
+      email,
+      getEmailSubjectOnErrorOrWarning(scriptName)
+    );
     return;
   }
 
-  // TODO try catch
   const ordersSheetRange = ordersSheetClass.getRange(
     ordersSheet.firstRowToConsider,
     ordersSheet.col.description,
@@ -52,7 +49,6 @@ function processOrders1048() {
     11 // Read 11 columns (A through K)
   );
 
-  // TODO try catch
   const ordersSheetValues = ordersSheetRange.getValues();
 
   for (let i = 0; i < ordersSheetValues.length; i++) {
@@ -66,6 +62,8 @@ function processOrders1048() {
     if (!currentOrderStatus || currentOrderStatus !== targetStatus) continue;
 
     if (!targetCard(cardValue)) continue;
+
+    Logger.log(`ROW ${rowNumber}`);
 
     if (!description || typeof description !== "string") {
       Logger.log(
@@ -155,21 +153,13 @@ function processOrders1048() {
       continue;
     }
 
-    // Update Status in Orders Sheet values array
+    // Update "status" cell value
     ordersSheetValues[i][getIndex(ordersSheet.col.status)] =
       orderCompleteStatus;
 
-    // Formate Date
-    const today = new Date();
-    const spreadsheetTimeZone =
-      SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(); // TODO try catch
-    const todayFormattedString = Utilities.formatDate(
-      today,
-      spreadsheetTimeZone,
-      "dd/MM/yyyy"
-    );
+    // Update "status updated date" cell value
     ordersSheetValues[i][getIndex(ordersSheet.col.statusUpdatedDate)] =
-      todayFormattedString;
+      getTodayFormattedString();
 
     Logger.log(
       `Update -- Col "status": ${orderCompleteStatus} -- Col "status updated date": ${todayFormattedString} -- Row ${rowNumber}`
@@ -180,36 +170,14 @@ function processOrders1048() {
 
   if (!updatesMadeInOrdersSheet) {
     Logger.log(noSheetUpdatesMessage(ordersSheet.name));
-    getLogsAndSendEmailIfErrors(email, emailSubjectOnSuccess);
     return;
   }
 
   // --- Write status updates back to Orders Sheet ---
-  try {
-    ordersSheetRange.setValues(ordersSheetValues);
-    // TODO catch doesn't work on data format errors. If format error - try block compliets but won't update the table.
-    // Info SUCCESSFULLY UPDATED STATUSES AND DATES IN 'orderstest'.
-    // Error The data you entered in cell H871 violates the data validation rules set on this cell. Please enter one of the following values: in progress, shipped, done, skip.
-  } catch (error) {
-    Logger.log(sheetUpdateErrorMessage(error, ordersSheet.name));
-  }
+  ordersSheetRange.setValues(ordersSheetValues);
 
-  getLogsAndSendEmailIfErrors(email, emailSubjectOnSuccess);
-
-  // TODO send emails on error or warning
-}
-
-// TODO change subject
-function getLogsAndSendEmailIfErrors(email, subject) {
-  let logMessage = Logger.getLog();
-
-  // Перевіряємо чи є в логах "warning" або "error" (без врахування регістру)
-  const hasErrorsOrWarnings = /warning|error/i.test(logMessage);
-
-  if (hasErrorsOrWarnings) {
-    logMessage = commonLib.cleanLogPrefix(logMessage); // Очищення та форматування логів
-    commonLib.sendEmail(email, subject, logMessage);
-  } else {
-    Logger.log("No warnings or errors found in logs - email not sent");
-  }
+  getLogsAndSendEmailIfErrors(
+    email,
+    getEmailSubjectOnErrorOrWarning(scriptName)
+  );
 }

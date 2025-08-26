@@ -1,18 +1,12 @@
 function getSheet12345(sheetName) {
-  try {
-    const sheet =
-      SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName); // TODO catch this row only
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
 
-    if (!sheet) {
-      Logger.log(`${sheetName} sheet is not found [ERROR]`);
-      return;
-    }
-
-    return sheet;
-  } catch (error) {
-    Logger.log(`${error}, getSheet() function [ERROR]`);
+  if (!sheet) {
+    Logger.log(`${sheetName} sheet is not found [ERROR]`);
     return;
   }
+
+  return sheet;
 }
 
 function getSheetLastRow(sheet, firstRowToConsider) {
