@@ -29,10 +29,8 @@ function getLogsAndSendEmailIfErrors(email, subject) {
   // Перевіряємо чи є в логах "warning" або "error" (без врахування регістру)
   const hasErrorsOrWarnings = /warning|error/i.test(logMessage);
 
-  if (hasErrorsOrWarnings) {
-    logMessage = commonLib.cleanLogPrefix(logMessage); // Очищення та форматування логів
-    commonLib.sendEmail(email, subject, logMessage);
-  } else {
-    Logger.log("No warnings or errors found in logs - email not sent");
-  }
+  if (!hasErrorsOrWarnings) return;
+
+  logMessage = commonLib.cleanLogPrefix(logMessage); // Очищення та форматування логів
+  commonLib.sendEmail(email, subject, logMessage);
 }
