@@ -1,21 +1,31 @@
-function getSheet12345(sheetName) {
-  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
+function getSheetData(
+  sheetName,
+  firstRowToConsider,
+  firstColToConsider,
+  lastColToConsider
+) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName); // https://developers.google.com/apps-script/reference/spreadsheet/sheet#getLastRow()
 
   if (!sheet) {
     Logger.log(`[ERROR] ${sheetName} sheet is not found`);
     return;
   }
 
-  return sheet;
-}
-
-function getSheetLastRow(sheet, firstRowToConsider) {
-  const lastRow = sheet.getLastRow(); // TODO add try catch
+  const lastRow = sheet.getLastRow();
 
   if (lastRow < firstRowToConsider) {
     Logger.log(`[ERROR] ${sheetName} is empty or no data rows to process`);
     return;
   }
 
-  return lastRow;
+  const sheetRange = sheet.getRange(
+    firstRowToConsider,
+    firstColToConsider,
+    lastRow - firstRowToConsider + 1,
+    lastColToConsider
+  );
+
+  const sheetValues = sheetRange.getValues();
+
+  return { sheetRange, sheetValues };
 }

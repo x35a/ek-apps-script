@@ -22,35 +22,21 @@ function processOrders1048() {
     },
   };
 
-  // TODO all sheet code move to single function then return all values then check if values difined
-  const ordersSheetClass = getSheet12345(ordersSheet.name); // https://developers.google.com/apps-script/reference/spreadsheet/sheet#getLastRow()
+  const { sheetRange: ordersSheetRange, sheetValues: ordersSheetValues } =
+    getSheetData(
+      ordersSheet.name,
+      ordersSheet.firstRowToConsider,
+      ordersSheet.col.description,
+      ordersSheet.col.statusUpdatedDate
+    );
 
-  if (!ordersSheetClass) {
+  if (!ordersSheetRange || !ordersSheetValues) {
     getLogsAndSendEmailIfErrors(
       email,
       getEmailSubjectOnErrorOrWarning(scriptName)
     );
     return;
   }
-
-  const ordersSheetLastRow = getSheetLastRow(ordersSheetClass);
-
-  if (!ordersSheetLastRow) {
-    getLogsAndSendEmailIfErrors(
-      email,
-      getEmailSubjectOnErrorOrWarning(scriptName)
-    );
-    return;
-  }
-
-  const ordersSheetRange = ordersSheetClass.getRange(
-    ordersSheet.firstRowToConsider,
-    ordersSheet.col.description,
-    ordersSheetLastRow - ordersSheet.firstRowToConsider + 1,
-    11 // Read 11 columns (A through K)
-  );
-
-  const ordersSheetValues = ordersSheetRange.getValues();
 
   for (let i = 0; i < ordersSheetValues.length; i++) {
     const row = ordersSheetValues[i];
