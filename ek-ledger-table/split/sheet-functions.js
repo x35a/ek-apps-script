@@ -29,3 +29,17 @@ function getSheetData(
 
   return { sheetRange, sheetValues };
 }
+
+function ordersSheetInfo() {
+  return {
+    name: "orders",
+    firstRowToConsider: 2,
+    col: {
+      description: 1, // Column A
+      price: 2, // Column B
+      card: 7, // Column G
+      status: 8, // Column H
+      statusUpdatedDate: 11, // Column K
+    },
+  };
+}

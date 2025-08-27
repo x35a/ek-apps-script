@@ -5,18 +5,7 @@ function processLongStorageOrders() {
   const targetStatus = "shipped";
   const loopTimeout = 1000; // Delay between API calls in ms
 
-  // TODO move object to sheet funcs
-  const ordersSheet = {
-    name: "orders",
-    firstRowToConsider: 2,
-    col: {
-      description: 1, // Column A
-      price: 2, // Column B
-      card: 7, // Column G
-      status: 8, // Column H
-      statusUpdatedDate: 11, // Column K
-    },
-  };
+  const ordersSheet = ordersSheetInfo();
 
   const { sheetRange: ordersSheetRange, sheetValues: ordersSheetValues } =
     getSheetData(
