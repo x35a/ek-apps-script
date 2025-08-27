@@ -160,7 +160,7 @@ function logOrderWrongStatus(
   rowNumber
 ) {
   Logger.log(
-    `[WARNING] Order status is 'shipped' (in table) but TTN status is not 'shipped'. ${TTNStatusName} TTN Status Code: ${TTNStatusCode} TTN: ${TTNNumber} Row: ${rowNumber}`
+    `[WARNING] Order status is 'shipped' (in table) but TTN status is different. ${TTNStatusName} TTN Status Code: ${TTNStatusCode} TTN: ${TTNNumber} Row: ${rowNumber}`
   );
 }
 
@@ -238,4 +238,21 @@ function card7423LastTransactionStatusIsOk12345(
     );
     return false;
   }
+}
+
+function countDaysSinceTTNDeliveryDate12345(deliveryDateStr) {
+  // Видаляємо час з рядка, залишаємо тільки дату
+  const datePart = deliveryDateStr.split(" ")[0];
+
+  // Парсимо дату
+  const deliveryDate = new Date(datePart);
+
+  // Отримуємо поточну дату
+  const currentDate = new Date();
+
+  // Рахуємо кількість днів між датами
+  const diffTime = Math.abs(currentDate - deliveryDate);
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+  return diffDays;
 }
