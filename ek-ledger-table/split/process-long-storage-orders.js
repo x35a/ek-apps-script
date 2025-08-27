@@ -3,12 +3,7 @@ function processLongStorageOrders() {
   const email = scriptProperties.getProperty("G6W_GMAIL");
   const scriptName = "Process Long Storage Orders";
   const targetStatus = "shipped";
-  //   const orderCompleteStatus = "done";
-  //   const targetCard = (card) => {
-  //     return !card.includes("7423");
-  //   };
   const loopTimeout = 1000; // Delay between API calls in ms
-  //   let updatesMadeInOrdersSheet = false;
 
   // TODO move object to sheet funcs
   const ordersSheet = {
@@ -45,10 +40,6 @@ function processLongStorageOrders() {
     const priceValue = row[getIndex(ordersSheet.col.price)];
 
     if (!currentOrderStatus || currentOrderStatus !== targetStatus) continue;
-
-    //if (!targetCard(cardValue)) continue;
-
-    logRowNumber(rowNumber); // TODO remove
 
     if (!descriptionIsOk(description, rowNumber)) continue;
 
@@ -121,47 +112,7 @@ function processLongStorageOrders() {
     }
 
     continue;
-
-    // if (
-    //   !paymentAmountIsOk12345(
-    //     rowNumber,
-    //     TTNAfterpaymentAmount || npTTNLastTransactionStatusGM,
-    //     priceValue,
-    //     cardValue
-    //   )
-    // ) {
-    //   continue;
-    // }
-
-    // if (
-    //   !npTTNIsReceived12345(TTNStatusCode) &&
-    //   !rzTTNIsReceived12345(TTNStatusCode)
-    // ) {
-    //   continue;
-    // }
-
-    // // Update "status" cell value
-    // ordersSheetValues[i][getIndex(ordersSheet.col.status)] =
-    //   orderCompleteStatus;
-
-    // // Update "status updated date" cell value
-    // const todayFormattedString = getTodayFormattedString();
-    // ordersSheetValues[i][getIndex(ordersSheet.col.statusUpdatedDate)] =
-    //   todayFormattedString;
-
-    // logOrderUpdates(orderCompleteStatus, todayFormattedString, rowNumber);
-
-    // updatesMadeInOrdersSheet = true; // Mark Orders Sheet for update
   }
-
-  //   if (!updatesMadeInOrdersSheet) {
-  //     Logger.log(noSheetUpdatesMessage(ordersSheet.name));
-  //     getLogsAndSendEmailIfErrors(email, scriptName);
-  //     return;
-  //   }
-
-  //   // --- Write status updates back to Orders Sheet ---
-  //   ordersSheetRange.setValues(ordersSheetValues);
 
   getLogsAndSendEmailIfErrors(email, scriptName);
 }
