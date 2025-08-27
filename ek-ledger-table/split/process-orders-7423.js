@@ -12,7 +12,7 @@ function processOrders7423() {
   const rowsForBalanceSheet = [];
 
   const ordersSheet = {
-    name: "orderstest",
+    name: "orders",
     firstRowToConsider: 2,
     col: {
       description: 1, // Column A
@@ -24,7 +24,7 @@ function processOrders7423() {
   };
 
   const balanceSheet = {
-    name: "balancetest",
+    name: "balance",
     firstRowToConsider: 2,
     col: {
       total: 1, // Column A
