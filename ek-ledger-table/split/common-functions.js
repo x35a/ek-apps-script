@@ -149,7 +149,7 @@ function logTTNInfo(
 
 function logOrderUpdates(orderCompleteStatus, todayFormattedString, rowNumber) {
   Logger.log(
-    `Update -- Col "status": ${orderCompleteStatus} -- Col "status updated date": ${todayFormattedString} -- Row ${rowNumber}`
+    `UPDATE TABLE -- Col "status": "${orderCompleteStatus}" -- Col "status updated date": "${todayFormattedString}" -- Row ${rowNumber}`
   );
 }
 
