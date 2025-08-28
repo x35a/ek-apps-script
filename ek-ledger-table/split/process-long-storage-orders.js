@@ -70,9 +70,6 @@ function processLongStorageOrders() {
     )
       continue;
 
-    Logger.log(`${rowNumber}`);
-    Logger.log(`${TTNData.TTNActualDeliveryDate}`);
-
     // Skip in transit orders
     if (!TTNData.TTNActualDeliveryDate) continue;
 
@@ -83,10 +80,13 @@ function processLongStorageOrders() {
       TTNData.TTNActualDeliveryDate
     );
 
+    // Logger.log(`${rowNumber}`);
+    // Logger.log(`${TTNData.TTNActualDeliveryDate}`);
+    // Logger.log(`${daysSinceDelivery}`);
+
     if (
-      daysSinceDelivery === 2 ||
-      daysSinceDelivery === 4 ||
-      daysSinceDelivery === 6 ||
+      daysSinceDelivery === 3 ||
+      daysSinceDelivery === 5 ||
       daysSinceDelivery === 7
     ) {
       Logger.log(

@@ -251,8 +251,11 @@ function countDaysSinceTTNDeliveryDate12345(deliveryDateStr) {
   // Отримуємо поточну дату
   const currentDate = new Date();
 
-  // Рахуємо кількість днів між датами
-  const diffTime = Math.abs(currentDate - deliveryDate);
+  // diffTime must be set manualy if deliveryDate > currentDate. this is for rz cause rz delivery date is a future date when the order is in transit.
+  let diffTime;
+  if (deliveryDate > currentDate) diffTime = 0;
+  else diffTime = Math.abs(currentDate - deliveryDate);
+
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
   return diffDays;
