@@ -10,6 +10,17 @@ function npTTNIsReceived12345(TTNStatusCode) {
   return receivedStatuses.includes(TTNStatusCode);
 }
 
+function npTTNStatusIsCreatedOrDeletedOrUndefined(TTNStatusCode) {
+  TTNStatusCode = String(TTNStatusCode);
+  const statuses = [
+    "1", // created
+    "2", // deleted
+    "3", // undefined
+  ];
+  return statuses.includes(TTNStatusCode);
+}
+
+// BUG npTTNIsShipped12345 returns false if order is received
 function npTTNIsShipped12345(TTNStatusCode) {
   TTNStatusCode = String(TTNStatusCode);
   const shippedStatuses = [

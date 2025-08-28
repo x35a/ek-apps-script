@@ -153,6 +153,7 @@ function logOrderUpdates(orderCompleteStatus, todayFormattedString, rowNumber) {
   );
 }
 
+// TODO logOrderWrongShippedStatus
 function logOrderWrongStatus(
   TTNStatusName,
   TTNStatusCode,
@@ -255,4 +256,58 @@ function countDaysSinceTTNDeliveryDate12345(deliveryDateStr) {
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
   return diffDays;
+}
+
+// BUG npTTNIsShipped12345 returns false if order is received
+function orderIsShipped(TTNStatusCode, rzTTNDepartureDate) {
+  return (
+    npTTNIsShipped12345(TTNStatusCode) ||
+    rzTTNIsShipped12345(rzTTNDepartureDate)
+  );
+}
+
+function orderIsReceived(TTNStatusCode) {
+  return (
+    npTTNIsReceived12345(TTNStatusCode) || rzTTNIsReceived12345(TTNStatusCode)
+  );
+}
+
+function orderHasDeliveryDate(TTNActualDeliveryDate) {
+  return !!TTNActualDeliveryDate;
+}
+
+function orderIsNotShipped(
+  TTNStatusCode,
+  rzTTNDepartureDate,
+  TTNStatusName,
+  TTNNumber,
+  rowNumber
+) {
+  const isShipped = orderIsShipped(TTNStatusCode, rzTTNDepartureDate); // TODO replace to? npTTNIsShipped12345(TTNStatusCode) || rzTTNIsShipped12345(rzTTNDepartureDate)
+
+  if (isShipped) return false;
+
+  logOrderWrongStatus(TTNStatusName, TTNStatusCode, TTNNumber, rowNumber);
+  return true;
+}
+
+function probablyOrderIsNotShipped(
+  TTNStatusCode,
+  rzTTNDepartureDate,
+  TTNStatusName,
+  TTNNumber,
+  rowNumber
+) {
+  if (
+    npTTNStatusIsCreatedOrDeletedOrUndefined(TTNStatusCode) &&
+    !rzTTNIsShipped12345(rzTTNDepartureDate)
+  ) {
+    Logger.log(
+      `[WARNING] Order table status is 'shipped' but TTN status is different. ${TTNStatusName} TTN Status Code: ${TTNStatusCode} TTN: ${TTNNumber} Row: ${rowNumber}`
+    );
+
+    return true;
+  }
+
+  return false;
 }

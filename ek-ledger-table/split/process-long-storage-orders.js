@@ -58,33 +58,27 @@ function processLongStorageOrders() {
       rzTTNDepartureDate = null,
     } = TTNData;
 
-    // logTTNInfo(TTNStatusName, TTNNumber, TTNStatusCode, cardValue, rowNumber);
-
-    // What if order status is 'shipped' but the order was not actually shipped or TTN status is diff to shipped or received.
-    // keep it before paymentAmountIsOk function
-    // reason: np privat person ttn has no payment amount data before it's shipped therefore it can't pass paymentAmountIsOk check
-    // keep it before row log
-    // reason: print only shipped orders with inprogress status
-    // TODO does it make sense to make a func isOrderShipped ?
+    // TODO copy to process files
     if (
-      !npTTNIsShipped12345(TTNStatusCode) &&
-      !rzTTNIsShipped12345(rzTTNDepartureDate)
-    ) {
-      logOrderWrongStatus(TTNStatusName, TTNStatusCode, TTNNumber, rowNumber);
-      continue;
-    }
-
-    // Skip if order is received but still has 'shipped' table status for some reason.
-    // TODO does it make sense to make a func isOrderReceived ?
-    if (
-      npTTNIsReceived12345(TTNStatusCode) ||
-      rzTTNIsReceived12345(TTNStatusCode)
+      probablyOrderIsNotShipped(
+        TTNStatusCode,
+        rzTTNDepartureDate,
+        TTNStatusName,
+        TTNNumber,
+        rowNumber
+      )
     )
       continue;
+
+    Logger.log(`${rowNumber}`);
+    Logger.log(`${TTNData.TTNActualDeliveryDate}`);
 
     // Skip in transit orders
     if (!TTNData.TTNActualDeliveryDate) continue;
 
+    // TODO
+    // TTNActualDeliveryDate 2025-08-27 08:50:05 дает 2 days since delivery
+    // rz считает на перед - TTNActualDeliveryDate 2025-08-30 11:45:00 в результате 2 days since delivery
     const daysSinceDelivery = countDaysSinceTTNDeliveryDate12345(
       TTNData.TTNActualDeliveryDate
     );
