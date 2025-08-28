@@ -153,7 +153,7 @@ function logOrderUpdates(orderCompleteStatus, todayFormattedString, rowNumber) {
   );
 }
 
-// TODO logOrderWrongShippedStatus
+// TODO replace with probablyOrderIsNotShipped
 function logOrderWrongStatus(
   TTNStatusName,
   TTNStatusCode,
@@ -261,7 +261,7 @@ function countDaysSinceTTNDeliveryDate12345(deliveryDateStr) {
   return diffDays;
 }
 
-// BUG npTTNIsShipped12345 returns false if order is received
+// TODO remove?
 function orderIsShipped(TTNStatusCode, rzTTNDepartureDate) {
   return (
     npTTNIsShipped12345(TTNStatusCode) ||
@@ -269,29 +269,11 @@ function orderIsShipped(TTNStatusCode, rzTTNDepartureDate) {
   );
 }
 
+// TODO remove?
 function orderIsReceived(TTNStatusCode) {
   return (
     npTTNIsReceived12345(TTNStatusCode) || rzTTNIsReceived12345(TTNStatusCode)
   );
-}
-
-function orderHasDeliveryDate(TTNActualDeliveryDate) {
-  return !!TTNActualDeliveryDate;
-}
-
-function orderIsNotShipped(
-  TTNStatusCode,
-  rzTTNDepartureDate,
-  TTNStatusName,
-  TTNNumber,
-  rowNumber
-) {
-  const isShipped = orderIsShipped(TTNStatusCode, rzTTNDepartureDate); // TODO replace to? npTTNIsShipped12345(TTNStatusCode) || rzTTNIsShipped12345(rzTTNDepartureDate)
-
-  if (isShipped) return false;
-
-  logOrderWrongStatus(TTNStatusName, TTNStatusCode, TTNNumber, rowNumber);
-  return true;
 }
 
 function probablyOrderIsNotShipped(

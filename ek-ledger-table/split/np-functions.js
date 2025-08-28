@@ -21,6 +21,7 @@ function npTTNStatusIsCreatedOrDeletedOrUndefined(TTNStatusCode) {
 }
 
 // BUG npTTNIsShipped12345 returns false if order is received
+// prob better to rename it to npTTNStatusIsShipped12345
 function npTTNIsShipped12345(TTNStatusCode) {
   TTNStatusCode = String(TTNStatusCode);
   const shippedStatuses = [

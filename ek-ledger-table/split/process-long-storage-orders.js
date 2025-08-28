@@ -58,7 +58,7 @@ function processLongStorageOrders() {
       rzTTNDepartureDate = null,
     } = TTNData;
 
-    // TODO copy to process files
+    // TODO try to copy to process files
     if (
       probablyOrderIsNotShipped(
         TTNStatusCode,
@@ -73,9 +73,6 @@ function processLongStorageOrders() {
     // Skip in transit orders
     if (!TTNData.TTNActualDeliveryDate) continue;
 
-    // TODO
-    // TTNActualDeliveryDate 2025-08-27 08:50:05 дает 2 days since delivery
-    // rz считает на перед - TTNActualDeliveryDate 2025-08-30 11:45:00 в результате 2 days since delivery
     const daysSinceDelivery = countDaysSinceTTNDeliveryDate12345(
       TTNData.TTNActualDeliveryDate
     );
