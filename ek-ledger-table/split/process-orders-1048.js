@@ -67,20 +67,17 @@ function processOrders1048() {
 
     logTTNInfo(TTNStatusName, TTNNumber, TTNStatusCode, cardValue, rowNumber);
 
-    // What if order status is 'shipped' but the order was not actually shipped or TTN status is diff to shipped or received.
-    // keep it before paymentAmountIsOk function
-    // reason: np privat person ttn has no payment amount data before it's shipped therefore it can't pass paymentAmountIsOk check
-    // keep it before row log
-    // reason: print only shipped orders with inprogress status
     if (
-      !npTTNIsShipped12345(TTNStatusCode) &&
-      !rzTTNIsShipped12345(rzTTNDepartureDate) &&
-      !npTTNIsReceived12345(TTNStatusCode) &&
-      !rzTTNIsReceived12345(TTNStatusCode)
-    ) {
-      logOrderWrongStatus(TTNStatusName, TTNStatusCode, TTNNumber, rowNumber);
+      probablyOrderIsNotShipped(
+        TTNStatusCode,
+        rzTTNDepartureDate,
+        TTNStatusName,
+        TTNNumber,
+        rowNumber,
+        carrierIs
+      )
+    )
       continue;
-    }
 
     if (
       !paymentAmountIsOk12345(
