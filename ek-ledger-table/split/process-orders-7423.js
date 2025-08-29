@@ -116,12 +116,7 @@ function processOrders7423() {
       continue;
     }
 
-    if (
-      !npTTNIsReceived12345(TTNStatusCode) &&
-      !rzTTNIsReceived12345(TTNStatusCode)
-    ) {
-      continue;
-    }
+    if (!orderIsReceived(TTNStatusCode)) continue;
 
     if (
       !card7423LastTransactionStatusIsOk12345(

@@ -273,7 +273,6 @@ function orderIsShipped(TTNStatusCode, rzTTNDepartureDate) {
   );
 }
 
-// TODO remove?
 function orderIsReceived(TTNStatusCode) {
   return (
     npTTNIsReceived12345(TTNStatusCode) || rzTTNIsReceived12345(TTNStatusCode)

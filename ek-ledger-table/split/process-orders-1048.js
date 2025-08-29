@@ -93,12 +93,7 @@ function processOrders1048() {
       continue;
     }
 
-    if (
-      !npTTNIsReceived12345(TTNStatusCode) &&
-      !rzTTNIsReceived12345(TTNStatusCode)
-    ) {
-      continue;
-    }
+    if (!orderIsReceived(TTNStatusCode)) continue;
 
     // Update "status" cell value
     ordersSheetValues[i][getIndex(ordersSheet.col.status)] =
