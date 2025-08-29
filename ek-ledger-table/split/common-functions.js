@@ -265,14 +265,6 @@ function countDaysSinceTTNDeliveryDate12345(deliveryDateStr) {
   return diffDays;
 }
 
-// TODO remove?
-function orderIsShipped(TTNStatusCode, rzTTNDepartureDate) {
-  return (
-    npTTNIsShipped12345(TTNStatusCode) ||
-    rzTTNIsShipped12345(rzTTNDepartureDate)
-  );
-}
-
 function orderIsReceived(TTNStatusCode) {
   return (
     npTTNIsReceived12345(TTNStatusCode) || rzTTNIsReceived12345(TTNStatusCode)
