@@ -4,6 +4,8 @@ function npFindTTNNumber12345(description) {
   return match ? match[1] : null;
 }
 
+// np statuses https://developers.novaposhta.ua/view/model/a99d2f28-8512-11ec-8ced-005056b2dbe1/method/a9ae7bc9-8512-11ec-8ced-005056b2dbe1
+
 function npTTNIsReceived12345(TTNStatusCode) {
   TTNStatusCode = String(TTNStatusCode);
   const receivedStatuses = ["9", "10", "11"];
@@ -20,9 +22,7 @@ function npTTNStatusIsCreatedOrDeletedOrUndefined(TTNStatusCode) {
   return statuses.includes(TTNStatusCode);
 }
 
-// BUG npTTNIsShipped12345 returns false if order is received
-// prob better to rename it to npTTNStatusIsShipped12345
-function npTTNIsShipped12345(TTNStatusCode) {
+function npTTNhasShippingStatus12345(TTNStatusCode) {
   TTNStatusCode = String(TTNStatusCode);
   const shippedStatuses = [
     "4",
