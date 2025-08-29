@@ -35,11 +35,12 @@ function processLongStorageOrders() {
     const { TTNNumber, fetchTTNData, carrierIs } =
       findTTNNumber12345(description);
 
-    // TODO TTNNumberIsOk and fetchTTNDataIsOk may replace to if ( !TTNNumber || !fetchTTNData || !carrierIs) continue;
-
-    if (!TTNNumberIsOk(TTNNumber, description, rowNumber)) continue;
-
-    if (!fetchTTNDataIsOk(fetchTTNData, rowNumber)) continue;
+    if (
+      !TTNNumberIsOk(TTNNumber, description, rowNumber) ||
+      !fetchTTNDataIsOk(fetchTTNData, rowNumber) ||
+      !carrierIs
+    )
+      continue;
 
     const TTNData = tryFetchTTNData(
       TTNNumber,
