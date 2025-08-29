@@ -64,11 +64,15 @@ function processOrders7423() {
 
     if (!descriptionIsOk(description, rowNumber)) continue;
 
-    const { TTNNumber, fetchTTNData } = findTTNNumber12345(description);
+    const { TTNNumber, fetchTTNData, carrierIs } =
+      findTTNNumber12345(description);
 
-    if (!TTNNumberIsOk(TTNNumber, description, rowNumber)) continue;
-
-    if (!fetchTTNDataIsOk(fetchTTNData, rowNumber)) continue;
+    if (
+      !TTNNumberIsOk(TTNNumber, description, rowNumber) ||
+      !fetchTTNDataIsOk(fetchTTNData, rowNumber) ||
+      !carrierIs
+    )
+      continue;
 
     const TTNData = tryFetchTTNData(
       TTNNumber,

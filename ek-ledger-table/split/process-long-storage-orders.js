@@ -60,7 +60,6 @@ function processLongStorageOrders() {
       rzTTNDepartureDate = null,
     } = TTNData;
 
-    // TODO try to copy to process files
     if (
       probablyOrderIsNotShipped(
         TTNStatusCode,
