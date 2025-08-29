@@ -35,11 +35,14 @@ function getLogsAndSendEmailIfErrors(email, scriptName) {
 }
 
 function findTTNNumber12345(description) {
+  const carrier = { np: false, rz: false };
+
   const npTTN = npFindTTNNumber12345(description);
   if (npTTN) {
     return {
       TTNNumber: npTTN,
       fetchTTNData: npFetchTTNData12345,
+      carrierIs: { ...carrier, np: true },
     };
   }
 
@@ -48,10 +51,11 @@ function findTTNNumber12345(description) {
     return {
       TTNNumber: rzTTN,
       fetchTTNData: rzFetchTTNData12345,
+      carrierIs: { ...carrier, rz: true },
     };
   }
 
-  return { TTNNumber: null, fetchTTNData: null };
+  return { TTNNumber: null, fetchTTNData: null, carrierIs: null };
 }
 
 function paymentAmountIsOk12345(
@@ -281,18 +285,23 @@ function probablyOrderIsNotShipped(
   rzTTNDepartureDate,
   TTNStatusName,
   TTNNumber,
-  rowNumber
+  rowNumber,
+  carrierIs
 ) {
-  if (
-    npTTNStatusIsCreatedOrDeletedOrUndefined(TTNStatusCode) &&
-    !rzTTNIsShipped12345(rzTTNDepartureDate)
-  ) {
-    Logger.log(
-      `[WARNING] Order table status is 'shipped' but TTN status is different. ${TTNStatusName} TTN Status Code: ${TTNStatusCode} TTN: ${TTNNumber} Row: ${rowNumber}`
-    );
+  // Logger.log(
+  //   `TTNStatusCode: ${TTNStatusCode} rzTTNDepartureDate ${rzTTNDepartureDate} TTN: ${TTNNumber} Row: ${rowNumber}`
+  // );
+  // console.log(carrierIs);
 
+  const logText = `[WARNING] Order table status is 'shipped' but TTN status is different. ${TTNStatusName} TTN Status Code: ${TTNStatusCode} TTN: ${TTNNumber} Row: ${rowNumber}`;
+
+  if (carrierIs.np && npTTNStatusIsCreatedOrDeletedOrUndefined(TTNStatusCode)) {
+    Logger.log(logText);
     return true;
   }
-
+  if (carrierIs.rz && !rzTTNIsShipped12345(rzTTNDepartureDate)) {
+    Logger.log(logText);
+    return true;
+  }
   return false;
 }

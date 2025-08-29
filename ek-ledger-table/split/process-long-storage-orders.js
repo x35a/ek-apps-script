@@ -32,9 +32,10 @@ function processLongStorageOrders() {
 
     if (!descriptionIsOk(description, rowNumber)) continue;
 
-    const { TTNNumber, fetchTTNData } = findTTNNumber12345(description);
+    const { TTNNumber, fetchTTNData, carrierIs } =
+      findTTNNumber12345(description);
 
-    // TODO TTNNumberIsOk and fetchTTNDataIsOk may replace to if ( !TTNNumber || !fetchTTNData) continue;
+    // TODO TTNNumberIsOk and fetchTTNDataIsOk may replace to if ( !TTNNumber || !fetchTTNData || !carrierIs) continue;
 
     if (!TTNNumberIsOk(TTNNumber, description, rowNumber)) continue;
 
@@ -65,7 +66,8 @@ function processLongStorageOrders() {
         rzTTNDepartureDate,
         TTNStatusName,
         TTNNumber,
-        rowNumber
+        rowNumber,
+        carrierIs
       )
     )
       continue;
