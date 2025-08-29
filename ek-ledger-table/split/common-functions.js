@@ -157,18 +157,6 @@ function logOrderUpdates(orderCompleteStatus, todayFormattedString, rowNumber) {
   );
 }
 
-// TODO replace with probablyOrderIsNotShipped
-function logOrderWrongStatus(
-  TTNStatusName,
-  TTNStatusCode,
-  TTNNumber,
-  rowNumber
-) {
-  Logger.log(
-    `[WARNING] Order status is 'shipped' (in table) but TTN status is different. ${TTNStatusName} TTN Status Code: ${TTNStatusCode} TTN: ${TTNNumber} Row: ${rowNumber}`
-  );
-}
-
 function descriptionIsOk(description, rowNumber) {
   if (!description || typeof description !== "string") {
     Logger.log(
